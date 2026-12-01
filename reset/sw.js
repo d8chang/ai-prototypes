@@ -1,5 +1,5 @@
 /* Reset offline cache and reminders. Only the app shell is cached; no answers pass through here. */
-var CACHE = 'reset-v2.43';
+var CACHE = 'reset-v2.44';
 var FILES = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== CACHE && k !== 'reset-prefs'; }).map(function(k){ return caches.delete(k); })); })); self.clients.claim(); });
@@ -28,8 +28,8 @@ self.addEventListener('push', function(e){
     /* Every 3rd reminder (on whatever days this person chose) invites a full check-in instead of a nudge. */
     return countReminder().then(function(k){
     if (k % 3 === 0) {
-      return self.registration.showNotification('How are you feeling right now, ' + name + '?', {
-        body: 'Three taps, one small idea for this moment.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'reset-reminder', data: { checkin: true }
+      return self.registration.showNotification('How are you feeling, ' + name + '?', {
+        body: 'Tap to check in.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'reset-reminder', data: { checkin: true }
       });
     }
     return self.registration.showNotification(n[0].replace('{n}', name), {
