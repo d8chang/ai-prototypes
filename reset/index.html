@@ -964,7 +964,7 @@ function nudgeDone(){
   d.nudges = d.nudges || []; d.nudges.push({ t:now() }); save(); shareEvent({ type:'nudge', day:dayStr(now()) });
   header(); render('<h2>Nice. That counts.</h2><div class="bubble">How do you feel now?</div>'+
     '<div class="chips">'+MOODS.map(function(m,i){ return '<button class="chip" data-nmood="'+(i+1)+'">'+m+'</button>'; }).join('')+'</div>'+
-    '<div class="links"><button class="link" data-go="home">Skip</button></div>');
+    '<div class="links"><button class="link" data-go="checkin">Give me one idea instead</button><button class="link" data-go="home">Skip</button></div>');
 }
 /* One tap after a nudge: how they feel now (kept with the nudge, shared as an anonymous count). */
 function nudgeMood(m){
@@ -1050,7 +1050,7 @@ document.addEventListener('click', function(e){
   function route(){
     var h = location.hash, dd = load();
     if (h === '#checkin' || h === '#did' || h.indexOf('#nudge-') === 0){ try{ history.replaceState(null, '', location.pathname); }catch(e){} }
-    if (h.indexOf('#nudge-') === 0 && dd.profile) return nudgeScreen(parseInt(h.slice(7), 10) || 0);
+    if (h.indexOf('#nudge-') === 0 && dd.profile) return nudgeDone(); /* tapping a nudge logs it and asks how they feel */
     if (h === '#checkin' && dd.profile) return Screens.checkin();
     if (h === '#did' && dd.profile) return nudgeDone();
     dd.profile ? Screens.home() : Screens.welcome();
