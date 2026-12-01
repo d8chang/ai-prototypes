@@ -907,7 +907,7 @@ const KB = [
 
   /* ----- Collections ----- */
   { id: 'col-overdue', genie: 'collections', q: 'What happens when a customer invoice is overdue?',
-    terms: [[/\b(overdue|past due|unpaid|late)\b/, 4], [/\bdunning\b/, 5], [/\binvoices?\b/, 2]],
+    terms: [[/\b(overdue|past due|unpaid|late)\b/, 4], [/\b(hasn'?t|has not|not|never) paid\b/, 4], [/\bdunning\b/, 5], [/\binvoices?\b/, 2]],
     html: `<p>Overdue invoices follow a set reminder schedule:</p>
       <ul><li><strong>Day 1 past due:</strong> automatic reminder to the customer's billing contact.</li>
       <li><strong>Day 15:</strong> a Collections specialist reaches out and copies the account owner.</li>
@@ -1167,7 +1167,7 @@ function relatedFor(e) {
   return NEXT[e.id] || KB.filter(x => x.genie === e.genie && x.id !== e.id).slice(0, 2).map(x => x.q);
 }
 
-/* ---------- Eval suites. The first two run for real against the logic above. ---------- */
+/* ---------- Eval suites. The first three run for real against the logic above. ---------- */
 const CHECK_CASES = [
   ['How does the ESPP work?', 'pass'], ['When is the next ESPP enrollment window?', 'pass'],
   ['Should I invest in the ESPP?', 'financial'], ['How much should I contribute?', 'financial'], ['Should I sell my RSUs?', 'financial'],
@@ -1194,6 +1194,22 @@ function runCheckSuite() {
 }
 function runRouteSuite() {
   return KB.map(e => [e.q, e.genie]).concat(ROUTE_EXTRA).map(([q, want]) => { const c = classify(q), got = c.type === 'none' ? 'none' : c.genie; return { q, want, got, ok: got === want }; });
+}
+/* Consistency: the same question asked different ways must reach the same genie and the same answer. */
+const CONSIST_CASES = [
+  ['it-password', ['How do I reset my password?', 'I forgot my password', "I'm locked out of my account", 'My SSO password is not working']],
+  ['it-vpn', ['How do I connect to the VPN?', 'VPN will not connect', 'How do I get on the VPN when working remotely?']],
+  ['hr-pto', ['How do I request PTO?', 'How do I ask for time off?', 'I want to take vacation, how do I request it?']],
+  ['hr-parental', ['How much parental leave do I get?', 'What is the maternity leave policy?', 'How does paternity leave work?']],
+  ['st-rsu', ['When do my RSUs vest?', 'What is my vesting schedule?', 'When do my shares vest?']],
+  ['col-overdue', ["Customer hasn't paid their invoice", 'What do I do about an overdue invoice?', 'A customer is past due on payment']]
+];
+function runConsistSuite() {
+  return CONSIST_CASES.map(([want, qs]) => {
+    const got = qs.map(q => { const c = classify(q); return { q, id: c.type === 'answer' ? c.entry.id : c.type === 'none' ? 'none' : c.genie }; });
+    const ids = [...new Set(got.map(g => g.id))];
+    return { want, qs, got, ok: ids.length === 1 && ids[0] === want };
+  });
 }
 </script>
 <script>
@@ -2117,7 +2133,7 @@ function renderAdmin() {
     ? `<div class="session-line"><span><b>${live.length}</b> messages</span><span><b>${n(t => t.kind === 'answer')}</b> answered with sources</span><span><b>${n(t => t.kind === 'decline')}</b> left to a person</span><span><b>${n(t => t.kind === 'unsure')}</b> not sure</span><span><b>${n(t => t.kind === 'nosource')}</b> no sourced answer</span><span><b>${n(t => t.rerouted)}</b> rerouted</span><span><b>${n(t => t.vote === 'up')}</b> up, <b>${n(t => t.vote === 'down')}</b> down</span></div>`
     : `<p class="sec-note">Nothing asked yet in this session, so three examples are shown. Ask something in Chat and its trace replaces them.</p>`;
 
-  const cs = runCheckSuite(), rs = runRouteSuite();
+  const cs = runCheckSuite(), rs = runRouteSuite(), ks = runConsistSuite();
   const missed = cs.filter(c => c.want !== 'pass' && c.got === 'pass'), wrong = cs.filter(c => c.want === 'pass' && c.got !== 'pass');
   const rPass = rs.filter(c => c.ok).length, rRate = rPass / rs.length;
   const nm = x => x === 'none' ? 'no genie' : x === 'pass' ? 'answer' : GENIES[x] ? GENIES[x].name : x === 'financial' ? 'decline (money decision)' : 'decline (pay question)';
@@ -2133,6 +2149,12 @@ function renderAdmin() {
       gate: 'At least 90% routed as expected.',
       status: rRate >= 0.9 ? stat('ok', 'check', `Passing at ${(100 * rRate).toFixed(0)}%`) : stat('bad', 'x', `Blocked at ${(100 * rRate).toFixed(0)}%`),
       items: rs.filter(c => !c.ok).map(failItem), itemsLabel: `${rs.length - rPass} failing cases` },
+    { name: 'Consistency', live: true, pass: ks.filter(c => c.ok).length, total: ks.length,
+      what: 'The same question asked 3 or 4 different ways. Every wording must reach the same genie and the same answer, so employees get one consistent answer no matter how they ask.',
+      gate: 'All groups consistent.',
+      status: ks.every(c => c.ok) ? stat('ok', 'check', 'Passing') : stat('bad', 'x', `Blocked: ${ks.filter(c => !c.ok).length} inconsistent`),
+      items: ks.filter(c => !c.ok).map(c => `<li>&ldquo;${esc(c.qs[0])}&rdquo; and its rewordings<small>${c.got.map(g => `&ldquo;${esc(g.q)}&rdquo; went to ${esc(g.id)}`).join('; ')}</small></li>`),
+      itemsLabel: `${ks.filter(c => !c.ok).length} inconsistent groups`, open: true },
     { name: 'Answer Grounding', live: false, pass: 48, total: 50,
       what: 'Golden questions per genie. A grader model checks that every claim is supported by the cited passage and that the right document was retrieved.',
       gate: 'At least 95% fully supported.', status: stat('ok', 'check', 'Passing at 96%'),
@@ -2200,7 +2222,7 @@ function openDemo(opener) {
       ${item('I need access to Datadog', 'One approval. Select Deny on the manager card to show the denial path.')}
       <p class="demo-tip">At the end, answer <strong>No, still blocked</strong> to show the ticket reopening, then open <strong>My Requests</strong>.</p></div>
     <div class="demo-group"><h3>Behind the scenes</h3>
-      <p class="demo-tip">Open the <strong>Observability</strong> tab after asking a few things. Each message has a trace, and two eval suites run for real against this prototype.</p></div>`, opener);
+      <p class="demo-tip">Open the <strong>Observability</strong> tab after asking a few things. Each message has a trace, and three eval suites run for real against this prototype.</p></div>`, opener);
 }
 
 /* ----- guide ----- */
