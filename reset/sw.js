@@ -1,5 +1,5 @@
 /* Reset offline cache and reminders. Only the app shell is cached; no answers pass through here. */
-var CACHE = 'reset-v2.44';
+var CACHE = 'reset-v2.45';
 var FILES = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== CACHE && k !== 'reset-prefs'; }).map(function(k){ return caches.delete(k); })); })); self.clients.claim(); });
@@ -11,14 +11,14 @@ self.addEventListener('fetch', function(e){
 
 /* Reminders: the server sends only a number; the text and your name are filled in here, on the phone. */
 var NUDGES = [
-  ['{n}! Take a deep breath.', 'In for 4, out for 6. Three times. That’s it.'],
-  ['Shoulders check, {n}.', 'Drop them away from your ears and roll them back 5 times.'],
-  ['Water break?', 'One glass, away from the screen. Small counts.'],
-  ['Look up for a sec, {n}.', 'Find the farthest thing you can see and rest your eyes on it for 20 seconds.'],
-  ['Unclench your jaw.', 'Seriously. Now your shoulders. Nice.'],
-  ['One-minute stretch?', 'Stand up, reach for the ceiling, fold forward gently.'],
+  ['{n}! Take a deep breath.', 'In for 4, out for 6. Three times.'],
+  ['Shoulders check, {n}.', 'Drop them and roll them back 5 times.'],
+  ['Water break?', 'One glass, away from the screen.'],
+  ['Look up for a sec, {n}.', 'Rest your eyes on something far away.'],
+  ['Unclench your jaw.', 'Now your shoulders. Nice.'],
+  ['One-minute stretch?', 'Reach for the ceiling, then fold forward.'],
   ['{n}, you did enough today.', 'Name one thing that went okay.'],
-  ['Tiny walk?', 'Down the hall and back. Notice one thing you haven’t seen before.']
+  ['Tiny walk?', 'Down the hall and back.']
 ];
 self.addEventListener('push', function(e){
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
