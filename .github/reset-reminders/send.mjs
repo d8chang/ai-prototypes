@@ -24,10 +24,13 @@ const sent = [], gone = [];
 for (const s of subs) {
   let tz = s.tz; try { local(tz); } catch { tz = 'America/Los_Angeles'; }
   const t = local(tz);
+  // last_sent can come back as a full date string (Sheets turns 2026-11-30 into a date); compare as YYYY-MM-DD in their time zone.
+  let last = String(s.last || '');
+  if (last && !/^\d{4}-\d{2}-\d{2}$/.test(last.slice(0, 10))) { const d = new Date(last); if (!isNaN(d)) last = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
   const [h, m] = String(s.time).split(':').map(Number);
   const target = h * 60 + m;
   const due = TEST_ID ? (TEST_ID === 'all' || TEST_ID === s.id)
-    : (DAYS[s.freq] || DAYS.daily).includes(t.weekday) && t.minutes >= target && t.minutes < target + WINDOW_MIN && String(s.last).slice(0, 10) !== t.date;
+    : (DAYS[s.freq] || DAYS.daily).includes(t.weekday) && t.minutes >= target && t.minutes < target + WINDOW_MIN && last.slice(0, 10) !== t.date;
   if (!due) continue;
   try {
     await webpush.sendNotification(s.sub, JSON.stringify({ n: dayOfYear(t.date) }), { TTL: 3 * 3600, urgency: 'normal' });
