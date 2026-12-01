@@ -1,5 +1,5 @@
 /* Reset offline cache and reminders. Only the app shell is cached; no answers pass through here. */
-var CACHE = 'reset-v2.40';
+var CACHE = 'reset-v2.41';
 var FILES = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== CACHE && k !== 'reset-prefs'; }).map(function(k){ return caches.delete(k); })); })); self.clients.claim(); });
@@ -17,7 +17,7 @@ var NUDGES = [
   ['Look up for a sec, {n}.', 'Find the farthest thing you can see and rest your eyes on it for 20 seconds.'],
   ['Unclench your jaw.', 'Seriously. Now your shoulders. Nice.'],
   ['One-minute stretch?', 'Stand up, reach for the ceiling, fold forward gently.'],
-  ['{n}, you did enough today.', 'Name one thing that went okay. Tap if you want one more idea.'],
+  ['{n}, you did enough today.', 'Name one thing that went okay.'],
   ['Tiny walk?', 'Down the hall and back. Notice one thing you haven’t seen before.']
 ];
 self.addEventListener('push', function(e){
