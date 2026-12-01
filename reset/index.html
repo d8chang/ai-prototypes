@@ -1043,12 +1043,12 @@ document.addEventListener('click', function(e){
   if (isNative()){ nudgeSetup(); if (d.profile && d.profile.notify) scheduleNudges(); }
   if ('serviceWorker' in navigator && !isNative() && location.protocol === 'https:'){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }
   if (d.profile && d.profile.push && webPushOK() && Notification.permission === 'granted') pushOn();
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', function(){ if (location.hash) route(); });
   /* A tapped reminder tells the open app which screen to show. */
-  try{ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.reset){ location.hash = ev.data.reset; route(); } }); }catch(e){}
+  try{ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.reset) route(ev.data.reset); }); }catch(e){}
   route();
-  function route(){
-    var h = location.hash, dd = load();
+  function route(to){
+    var h = typeof to === 'string' ? to : location.hash, dd = load();
     if (h === '#checkin' || h === '#did' || h.indexOf('#nudge-') === 0){ try{ history.replaceState(null, '', location.pathname); }catch(e){} }
     if (h.indexOf('#nudge-') === 0 && dd.profile) return nudgeDone(); /* tapping a nudge logs it and asks how they feel */
     if (h === '#checkin' && dd.profile) return Screens.checkin();
