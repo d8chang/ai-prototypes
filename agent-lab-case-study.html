@@ -237,6 +237,26 @@
   </section>
 
   <section>
+    <p class="kicker">Built it two ways</p>
+    <h2>Plain Python vs. LangGraph: same score, different strengths</h2>
+    <p>I rebuilt the agent loop in LangGraph, keeping the same router, agents, tools and code-level safety rules, then ran the same 22 evals 3 times on Qwen3 8B.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th></th><th>Plain Python loop</th><th>LangGraph</th></tr></thead>
+      <tbody>
+        <tr><td><b>Average passed</b></td><td class="num">15.3 / 22 (15, 15, 16)</td><td class="num">15.0 / 22 (16, 16, 13)</td></tr>
+        <tr><td><b>Speed</b></td><td>About the same per case</td><td>About the same per case</td></tr>
+        <tr><td><b>Loop code</b></td><td>~55 lines</td><td>~137 lines</td></tr>
+        <tr><td><b>Approval step</b></td><td>A function call that waits in the terminal</td><td>A graph node that pauses, saves state and resumes later</td></tr>
+        <tr><td><b>Debugging</b></td><td>Read it top to bottom</td><td>Prints a diagram of the flow; more framework to learn</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The framework didn't change quality. That comes from the model, the prompts and the guardrails. LangGraph also had a catch: when it resumes after approval, it re-runs the paused step, so I put approval in its own step so an email can't go out twice.</p>
+    <p class="muted">My pick: the plain loop for a straight-line flow like this one. LangGraph when approvals wait hours or days, or when the flow branches across several agents.</p>
+  </section>
+
+  <section>
     <p class="kicker">What I learned</p>
     <h2>Five findings I'd bring to a product team</h2>
     <ol class="findings">
