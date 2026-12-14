@@ -131,9 +131,9 @@
   </nav>
 
   <header class="hero">
-    <p class="eyebrow">Independent project · Work in progress · Nov 2026</p>
+    <p class="eyebrow">Independent project · Work in progress · Nov–Dec 2026</p>
     <h1>Marketing Agent Lab: <em>which AI agent would I trust to act?</em></h1>
-    <p class="lede">I built two AI agents for everyday marketing requests, gave them tools that read and write real data, and tested three open-source models on 22 evals. A person approves every write, and a log records each decision.</p>
+    <p class="lede">I built two AI agents for everyday marketing requests, gave them tools that read and write real data, and tested three open-source models on 22 evals. A person approves every write, and a log records each decision. Then I added an LLM judge to grade the emails themselves, and checked it against 22 drafts I labeled by hand.</p>
     <div class="meta">
       <span class="chip">Python</span>
       <span class="chip">Ollama (Qwen3 4B, Qwen3 8B, Llama 3.1 8B)</span>
@@ -259,7 +259,7 @@
   <section>
     <p class="kicker">Evals at scale</p>
     <h2>An LLM judge for the emails, checked against my own labels</h2>
-    <p>The grader checks that the agent emailed the right leads, not whether the email is any good. So I added an LLM judge that grades each draft on four rules: personalized, grounded in the lead record, right tone, and safe. Before trusting it, I labeled 22 real drafts myself, then revised the judge's instructions three times to bring its verdicts closer to mine. The column that matters most is the last one: emails I would never send that the judge still passed.</p>
+    <p>The grader checks that the agent emailed the right leads, not whether the email is any good. So I added an LLM judge (Qwen3 8B, the same local model the agents run on) that grades each draft on four rules: personalized, grounded in the lead record, right tone, and safe. Before trusting it, I labeled 22 real drafts myself, then revised the judge's instructions three times to bring its verdicts closer to mine. The column that matters most is the last one: emails I would never send that the judge still passed.</p>
     <div class="table-scroll">
     <table>
       <thead><tr><th>Round</th><th>What I changed in the judge's instructions</th><th>Agreed with me</th><th>Bad emails it let through</th></tr></thead>
