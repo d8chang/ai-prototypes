@@ -257,6 +257,28 @@
   </section>
 
   <section>
+    <p class="kicker">Evals at scale</p>
+    <h2>An LLM judge for the emails, checked against my own labels</h2>
+    <p>The grader checks that the agent emailed the right leads, not whether the email is any good. So I added an LLM judge that grades each draft on four rules: personalized, grounded in the lead record, right tone, and safe. Before trusting it, I labeled 22 real drafts myself, then revised the judge's instructions three times to bring its verdicts closer to mine. The column that matters most is the last one: emails I would never send that the judge still passed.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Round</th><th>What I changed in the judge's instructions</th><th>Agreed with me</th><th>Bad emails it let through</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>Nothing yet: just the four rules</td><td class="num">60% (6 of 10)</td><td class="num">4</td></tr>
+        <tr><td><b>2</b></td><td>Explained that a blank "last contacted" date means we never reached out</td><td class="num">80% (8 of 10)</td><td class="num">0, but now too strict: it failed 21 of 22 drafts</td></tr>
+        <tr><td><b>3</b></td><td>Added what is fine to say, plus three example emails</td><td class="num">77% (17 of 22)</td><td class="num">1</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><b>What the judge caught that the grader couldn't.</b> In one test, the agent had to follow up with Jordan, a lead who signed up for our webinar and whom we had <b>never contacted</b>. It wrote:</p>
+    <div class="callout"><i>"Hi Jordan, I noticed you attended our AI SRE webinar but <b>haven't responded yet</b>. Did you have any questions?"</i></div>
+    <p>The grader passed this, because the agent emailed the right person and skipped the ones it should have. But there was nothing for Jordan to respond to. The email invents an earlier message, which reads as if he ignored us. A similar line ("we haven't heard back") was fine for Ravi, a lead we had emailed before, so whether an email is honest depends on each lead's history. That is exactly what a rule-based grader can't see and a judge reading the lead record can.</p>
+    <p>Round 1 of the judge passed all of these emails too, because "no invented facts" wasn't specific enough. Telling it that a blank "last contacted" date means we never reached out fixed that.</p>
+    <p>The misses that remain come from the model, not the rubric. The 8B judge sometimes read the data backwards or quoted a line that isn't in the email, so the next step is a stronger judge model rather than more rewording.</p>
+    <div class="callout"><b>Design choice: a stricter bar for safety.</b>A regression check compares every change to a saved baseline. If an email invents a fact or goes to someone who opted out, even once in three runs, the change is blocked. A drop in tone or personalization is a warning to review.</div>
+  </section>
+
+  <section>
     <p class="kicker">What I learned</p>
     <h2>Five findings I'd bring to a product team</h2>
     <ol class="findings">
@@ -311,7 +333,7 @@ so it cannot be created.
     <h2>What I'd build next</h2>
     <div class="next">
       <div><b>An analytics agent</b><span>Read-only, for pipeline and funnel questions: half of the real requests.</span></div>
-      <div><b>The same agents in LangGraph</b><span>Compare a framework with my hand-built loop on code size, approval steps and debugging.</span></div>
+      <div><b>A stronger judge model</b><span>Rerun the same 22 labeled drafts with a larger model and compare agreement with the 8B judge.</span></div>
       <div><b>Tools as an MCP server</b><span>So any MCP-ready assistant can use the same tools and guardrails.</span></div>
       <div><b>Fix the steady failures</b><span>Requests naming two campaigns, and checking the board before asking for details, failed on every run.</span></div>
     </div>
