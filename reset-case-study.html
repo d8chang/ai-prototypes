@@ -72,19 +72,30 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
   .themes,.two{grid-template-columns:minmax(0,1fr)}
   .bar{grid-template-columns:60px minmax(0,1fr) 80px}
 }
+details.fold{display:block;border-top:1px solid var(--line);padding-top:14px}
+details.fold>*:not(summary)+*{margin-top:14px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:8px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"+";flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:999px;background:var(--tint);color:var(--accent);font-size:22px;font-weight:800;line-height:1}
+details.fold[open]>summary::after{content:"\2212"}
+details.fold>summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+details.fold[open]>summary{margin-bottom:14px}
+section:has(> details.fold) + section:has(> details.fold){margin-top:-30px}
+@media print{details.fold>summary::after{display:none}}
 </style>
 </head>
 <body>
 <header class="mast">
   <div class="wrap">
     <a class="back" href="./">← Portfolio</a>
-    <span class="eyebrow">Case study · Consumer wellness · Pilot Oct 14 – Nov 10, 2026</span>
+    <span class="eyebrow">Case study · Consumer wellness · Pilot Oct 14 – Nov 10 · Beta Dec 1–15, 2026</span>
     <h1>Reset: A 15-Second Check-in for Draining Workdays</h1>
-    <p class="lede">I researched, built and ran a 4-week pilot with 22 people in 6 countries. People reliably tried what Reset suggested, but most didn't come back on their own. That finding shaped v2.</p>
+    <p class="lede">I researched, built and ran a 4-week pilot with 22 people in 6 countries. People reliably tried what Reset suggested, but most didn't come back on their own. That shaped v2: in a 2-week beta, week-2 return rose from 33% to 60%.</p>
     <ul class="role" aria-label="My role"><li>Solo founder and PM</li><li>User research</li><li>Built with AI (Claude)</li><li>A/B testing and analytics</li></ul>
     <div class="btns">
       <a class="btn primary" href="reset/" target="_blank" rel="noopener">Try v2 ↗</a>
       <a class="btn" href="#results">Jump to results</a>
+      <a class="btn" href="#beta">v2 beta results</a>
     </div>
   </div>
 </header>
@@ -105,7 +116,8 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
   </section>
 
   <section aria-labelledby="h-problem">
-    <h2 id="h-problem">The Problem</h2>
+    <details class="fold">
+      <summary><h2 id="h-problem">The Problem</h2></summary>
     <p>Burned-out people know they should take a break, but in the moment they lack the time or an idea of what to do, so they scroll instead and end up feeling more burned out.</p>
     <div class="two">
       <div class="card">
@@ -127,10 +139,12 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
       </div>
     </div>
     <p><strong>Design principles:</strong> under 15 seconds, no typing, no streaks, and one concrete idea instead of a menu.</p>
+    </details>
   </section>
 
   <section aria-labelledby="h-built">
-    <h2 id="h-built">What I Built</h2>
+    <details class="fold">
+      <summary><h2 id="h-built">What I Built</h2></summary>
     <p class="muted">A no-login web app on Google Apps Script with a Google Sheet as the database: free to run and easy to analyze.</p>
     <ol class="list">
       <li><strong>Sign-up:</strong> first name, email, how often, and a time for the check-in email.</li>
@@ -140,10 +154,12 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
       <li><strong>Weekly recap</strong> of what helped, plus one "how manageable was your week" question.</li>
       <li><strong>Privacy by design:</strong> minimal data, and journal and vent text never stored.</li>
     </ol>
+    </details>
   </section>
 
   <section aria-labelledby="h-pilot">
-    <h2 id="h-pilot">The Pilot</h2>
+    <details class="fold">
+      <summary><h2 id="h-pilot">The Pilot</h2></summary>
     <p>Oct 14 to Nov 10. I invited 14 friends, then recruited strangers through product Slack communities and Reddit. 22 people signed up from the US, Chile, India, Pakistan, Egypt and Uganda.</p>
     <div class="card">
       <h3>Retention: The 12 People Who Joined in Week 1</h3>
@@ -168,10 +184,12 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
       </table>
     </div>
     <p class="small">Per-check-in measures use everyone, because joining later doesn't change them: the week-1 group and later joiners came out nearly the same (mood +0.34 vs +0.32 per activity).</p>
+    </details>
   </section>
 
   <section aria-labelledby="h-exp">
-    <h2 id="h-exp">A/B Testing</h2>
+    <details class="fold">
+      <summary><h2 id="h-exp">A/B Testing</h2></summary>
     <p>Three A/B tests and one observed measure, each with a hypothesis, one main metric and a decision rule written before launch. None cleared its bar, and that taught me as much as a win would have.</p>
     <div class="scroll">
       <table class="table">
@@ -186,10 +204,12 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
     </div>
     <p class="small">*Oct 21 email fix: testers said reminders were landing in spam, so I switched them to plain text from "Deborah from Reset", with one link instead of three and an invitation to reply. I compared the subject lines within each period, not across it.</p>
     <p class="small"><strong>Lesson:</strong> acceptance and completion were already above 85%, so those metrics had no room to move. Next time I'd test where people are unsure (low-energy days) or measure ideas skipped before picking.</p>
+    </details>
   </section>
 
   <section aria-labelledby="h-said">
-    <h2 id="h-said">What Testers Said</h2>
+    <details class="fold">
+      <summary><h2 id="h-said">What Testers Said</h2></summary>
     <p class="muted">20 pieces of feedback from comments, a feedback form, annotated screenshots, an email reply and two interviews.</p>
     <div class="card">
       <h3>What Worked</h3>
@@ -213,6 +233,7 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
         <li>"Self help apps require the user to be intentional." She rarely checks her personal email and wished for a quick text like "Take a deep breath!" <span class="small">(Email reply)</span></li>
       </ul>
     </div>
+    </details>
   </section>
 
   <section aria-labelledby="h-v2">
@@ -222,14 +243,55 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
       <li><strong>Fit:</strong> "Where are you?" (home, office, outside); "Up for people, or just you?" on low days; no budget question.</li>
       <li><strong>Payoff:</strong> a weekly page in plain counts ("Walks helped you 3 of 4 times").</li>
       <li><strong>Fast:</strong> loads in about half a second, down from about 5 seconds in v1, which a tester flagged as a reason people click away.</li>
-      <li><strong>Calm and trust:</strong> a private journal with a gratitude list, optional rain, brook or lo-fi café sound, and all data kept on the phone.</li>
+      <li><strong>Calm and trust:</strong> a private journal with a gratitude list, optional rain, brook or lo-fi café sound. Journal entries never leave the phone; only anonymous counts are shared, and a plain-language table shows exactly what.</li>
     </ul>
-    <p><strong>What v2 tests:</strong> does a reminder at a chosen moment bring people back in week 2?</p>
+    <p><strong>What v2 tests:</strong> does a reminder at a chosen moment bring people back in week 2? <a href="#beta">See the beta results.</a></p>
     <div class="btns"><a class="btn primary" href="reset/" target="_blank" rel="noopener">Try v2 ↗</a></div>
   </section>
 
+  <section aria-labelledby="h-beta" id="beta">
+    <h2 id="h-beta">v2 Beta: Did Phone Reminders Help?</h2>
+    <p class="muted">Dec 1–15 · 7 invited · 5 set it up</p>
+    <div class="stats">
+      <div class="stat"><b>60%</b><span>came back in week 2 (v1: 33%)</span></div>
+      <div class="stat"><b>10 of 14</b><span>check-ins helped</span></div>
+      <div class="stat"><b>2 min</b><span>to set up</span></div>
+      <div class="stat"><b>On time</b><span>reminders, every phone</span></div>
+    </div>
+    <div class="card">
+      <h3>Week-2 Return</h3>
+      <div class="bars" role="img" aria-label="v1 pilot: 4 of 12. v2 beta: 3 of 5.">
+        <div class="bar"><span>v1 pilot</span><span class="track"><span class="fill" style="display:block;width:33%"></span></span><span class="val">4 of 12</span></div>
+        <div class="bar"><span>v2 beta</span><span class="track"><span class="fill" style="display:block;width:60%"></span></span><span class="val">3 of 5</span></div>
+      </div>
+    </div>
+    <h3>What I Learned</h3>
+    <div class="themes">
+      <div class="theme"><span class="n">13 of 14</span><h3>An Evening Habit</h3><p>Used at home after work, on "meh" days.</p></div>
+      <div class="theme"><span class="n">8 of 10</span><h3>Small Help</h3><p>Most helped "a little." Small resets add up.</p></div>
+      <div class="theme"><span class="n">3 misses</span><h3>Personalizing Is Slow</h3><p>One tester's ideas started helping only after 3 misses.</p></div>
+      <div class="theme"><span class="n">2 taps</span><h3>Nudges Go Unlogged</h3><p>People rarely tap them, so impact is unclear.</p></div>
+    </div>
+    <div class="card">
+      <h3>Testers Said</h3>
+      <ul class="list">
+        <li>Easier to use as a phone app with notifications.</li>
+        <li>Gratitude prompts "came at a good time."</li>
+        <li>"What I would tell a friend in my shoes" stuck with them.</li>
+        <li>"It looks so professional!"</li>
+      </ul>
+    </div>
+    <h3>Next</h3>
+    <ul class="list">
+      <li>Ask what helps at setup, so ideas fit sooner.</li>
+      <li>Ask "Did that help?" after nudges.</li>
+      <li>Free launch in January, then the App Store.</li>
+    </ul>
+  </section>
+
   <section aria-labelledby="h-caveats">
-    <h2 id="h-caveats">Caveats</h2>
+    <details class="fold">
+      <summary><h2 id="h-caveats">Caveats</h2></summary>
     <ul class="list small">
       <li><strong>Two different groups:</strong> retention follows only the 12 people who joined in week 1, so everyone had the same three weeks to come back. All other numbers (first check-in, said yes, did it, mood) use all 22 people, since joining later doesn't change them.</li>
       <li><strong>Small sample:</strong> 22 people and 73 check-ins; one person moves retention by 8 points. Read these as direction, not proof.</li>
@@ -237,7 +299,9 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
       <li><strong>Friends and goodwill:</strong> the week-1 group is mostly friends; retention with strangers is likely lower.</li>
       <li><strong>Nudges and spam:</strong> I sent three personal reminders, and some early emails landed in spam.</li>
       <li><strong>Self-reported mood with no control group,</strong> counted only when people answered the follow-up.</li>
+      <li><strong>The beta is tiny:</strong> 5 people, mostly friends. One person moves the number by 20 points, so it shows direction, not proof.</li>
     </ul>
+    </details>
   </section>
 
   <section aria-labelledby="h-learned">
@@ -245,7 +309,7 @@ footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justif
     <ol class="list">
       <li><strong>Measure return, not starts.</strong> Mixing in late joiners hid the drop. Following one group told the real story.</li>
       <li><strong>Pick metrics with room to move.</strong> Both A/B tests used metrics already near the top.</li>
-      <li><strong>The channel is part of the product.</strong> Spam and ignored emails hurt retention more than anything inside the app.</li>
+      <li><strong>The channel is part of the product.</strong> Spam and ignored emails hurt retention more than anything inside the app. Moving reminders to the phone was the biggest change in v2.</li>
       <li><strong>Small data shows direction; interviews explain it.</strong></li>
       <li><strong>Say only what's true.</strong> v2 only says an idea "has helped you" after two of your own ratings.</li>
     </ol>
