@@ -12,4 +12,5 @@ Click around these prototypes!
 - [Groundwork: AI Data Readiness](https://d8chang.github.io/ai-prototypes/data-readiness-prototype.html)
 - [OKR and KPI Scorecard](https://d8chang.github.io/ai-prototypes/okr-kpi-scorecard.html)
 - [GTM Pipeline Targeting](https://d8chang.github.io/ai-prototypes/pipeline-targets.html)
+- [MQL Follow-Up SLA](https://d8chang.github.io/ai-prototypes/mql-sla-prototype.html)
 - [Reset: 15-second wellness check-in](https://d8chang.github.io/ai-prototypes/reset/)
