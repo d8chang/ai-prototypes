@@ -124,7 +124,7 @@ ol.timeline b{color:var(--ink)}
   <header class="top">
     <div class="brand">
       <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div>
-      <div><h1>MQL Follow-Up SLA</h1><p>24-hour first-touch SLA for BDR and SDR teams · Salesforce and Marketo</p></div>
+      <div><h1>MQL Follow-Up SLA</h1><p>24-hour first-touch SLA for BDR and SDR teams · Marketo, LeanData and Salesforce</p></div>
     </div>
     <span class="chip">Prototype · Sample data</span>
   </header>
@@ -149,27 +149,23 @@ ol.timeline b{color:var(--ink)}
       <div class="card"><h3>Median Hours to First Touch, by MQL Source</h3><p class="sub">Dashed line is the 24-hour target. Bar labels show the share touched within 24 hours.</p><div id="b-source"></div></div>
       <div class="card"><h3>MQL-to-SQL Conversion, by Response Speed</h3><p class="sub">The faster the first touch, the more MQLs became sales-qualified.</p><div id="b-speed"></div></div>
     </div>
-    <div class="card"><h3>Baseline by Source and Region</h3><p class="sub">Free Trial and Event MQLs had the slowest follow-up and the most leads never touched.</p><div class="tbl" id="b-table"></div></div>
   </section>
 
   <!-- COMPLIANCE -->
   <section class="view" id="v-compliance" role="tabpanel" hidden>
     <div class="lead">
-      <div><h2>SLA Compliance</h2><p>Share of MQLs with a first call or email from the lead owner within 24 hours. Compares the 8 weeks before launch with the most recent 8 weeks.</p></div>
+      <div><h2>SLA Compliance</h2><p>Share of MQLs with a first touch from the lead owner within 24 hours. Last 8 weeks compared with the 8 weeks before launch.</p></div>
       <div class="filters"><label>Region <span class="seg" data-seg="cRegion"><button aria-pressed="true" data-v="All">All</button><button aria-pressed="false" data-v="NA">NA</button><button aria-pressed="false" data-v="EMEA">EMEA</button></span></label></div>
     </div>
     <div class="kpis" id="c-kpis"></div>
-    <div class="card" style="margin-bottom:14px"><h3>Weekly SLA Compliance</h3><p class="sub">Raw compliance counts every MQL as it stood at the Monday snapshot. Adjusted compliance applies the reasons validated in the weekly review.</p><div id="c-trend"></div><div class="legend" id="c-trend-legend"></div></div>
-    <div class="grid2">
-      <div class="card"><h3>Compliance by MQL Source</h3><p class="sub">Before launch vs. the last 8 weeks.</p><div class="tbl" id="c-source"></div></div>
-      <div class="card"><h3>Compliance by Team</h3><p class="sub">Last 8 weeks, by region and BDR/SDR manager.</p><div class="tbl" id="c-team"></div></div>
-    </div>
+    <div class="card" style="margin-bottom:14px"><h3>Weekly SLA Compliance</h3><p class="sub">Raw counts every MQL as of the Monday snapshot. Adjusted credits the reasons validated in the weekly review.</p><div id="c-trend"></div><div class="legend" id="c-trend-legend"></div></div>
+    <div class="card"><h3>Compliance by MQL Source</h3><p class="sub">Free Trial and Event MQLs improved the most.</p><div class="tbl" id="c-source"></div></div>
   </section>
 
   <!-- REVIEW -->
   <section class="view" id="v-review" role="tabpanel" hidden>
     <div class="lead">
-      <div><h2 id="r-title">Weekly MQL SLA Review</h2><p>The one-page view walked through each week with NA and EMEA BDR/SDR leadership: what was followed up, what wasn't, and why.</p></div>
+      <div><h2 id="r-title">Weekly MQL SLA Review</h2><p>The page I walked through every week in a cross-functional review with NA and EMEA BDR/SDR leadership and the Sales and Marketing Ops teams: what was followed up, what wasn't, and why.</p></div>
       <div class="filters">
         <label>Week <select id="r-week"></select></label>
         <label>Region <span class="seg" data-seg="rRegion"><button aria-pressed="false" data-v="All">All</button><button aria-pressed="true" data-v="NA">NA</button><button aria-pressed="false" data-v="EMEA">EMEA</button></span></label>
@@ -177,54 +173,42 @@ ol.timeline b{color:var(--ink)}
     </div>
     <div class="kpis" id="r-kpis"></div>
     <div class="grid32">
-      <div class="card"><h3>MQLs Followed Up vs. Not Followed Up</h3><p class="sub">Status at the Monday 8 a.m. snapshot for MQLs created that week.</p><div id="r-bar"></div><div class="legend"><span><i style="background:var(--accent-2)"></i>Within 24 hours</span><span><i style="background:var(--late-fill)"></i>Late (over 24 hours)</span><span><i style="background:var(--miss-fill)"></i>Not followed up</span></div></div>
+      <div class="card"><h3>MQLs Followed Up vs. Not Followed Up</h3><p class="sub">Status at the Monday 8 a.m. snapshot for MQLs created that week.</p><div id="r-bar"></div></div>
       <div class="card"><h3>Why MQLs Were Late or Missed</h3><p class="sub">Reasons tagged by managers during the review.</p><div class="reasons" id="r-reasons"></div></div>
     </div>
-    <div class="card" style="margin-bottom:14px"><h3>By Rep</h3><p class="sub">Adjusted compliance credits validated reasons. Reps under the 90% target are flagged.</p><div class="tbl" id="r-reps"></div></div>
-    <div class="grid32">
-      <div class="card"><h3>MQLs Not Followed Up at Snapshot</h3><p class="sub" id="r-open-sub"></p><div class="tbl" id="r-open"></div></div>
-      <div class="card"><h3>Actions From This Review</h3><p class="sub">Generated from this week's data, then confirmed by the managers.</p><ol class="actions" id="r-actions"></ol></div>
-    </div>
+    <div class="card" style="margin-bottom:14px"><h3>By Rep</h3><p class="sub">Adjusted compliance credits validated reasons. Reps under the 90% target show in amber or red.</p><div class="tbl" id="r-reps"></div></div>
   </section>
 
   <!-- HOW IT WORKS -->
   <section class="view" id="v-how" role="tabpanel" hidden>
-    <div class="lead"><div><h2>How It Works</h2><p>From the MQL handoff in Marketo to the weekly leadership review, end to end.</p></div></div>
+    <div class="lead"><div><h2>How It Works</h2><p>From the MQL handoff to the weekly review, end to end.</p></div></div>
     <div class="flow">
-      <div class="step"><small>1 · Marketo</small><b>Lead becomes an MQL</b><p>The lead crosses the score threshold. Marketo stamps the MQL date and time and the MQL source (Free Trial, Event, Webinar, Content, Demo Request).</p></div>
-      <div class="step"><small>2 · Salesforce</small><b>Lead is routed to an owner</b><p>Assignment rules route the lead to a BDR or SDR by region and segment. Reassignments are logged with a timestamp.</p></div>
-      <div class="step"><small>3 · Salesforce</small><b>First touch is logged</b><p>The first call or email activity from the lead owner after the MQL time counts as the first touch.</p></div>
-      <div class="step"><small>4 · Reporting</small><b>SLA is calculated</b><p>Hours to first touch = first touch − MQL time. A Monday 8 a.m. snapshot freezes the prior week for review.</p></div>
-      <div class="step"><small>5 · Weekly review</small><b>Leaders act on misses</b><p>NA and EMEA BDR/SDR leaders walk misses rep by rep, tag a reason for each, and agree on actions.</p></div>
+      <div class="step"><small>1 · Marketo</small><b>Lead becomes an MQL</b><p>Marketo stamps the MQL time and source (Free Trial, Event, Webinar, Content, Demo Request).</p></div>
+      <div class="step"><small>2 · LeanData</small><b>Lead is routed</b><p>LeanData routes the MQL to a BDR or SDR by region and segment, and logs any reassignment.</p></div>
+      <div class="step"><small>3 · Salesforce</small><b>First touch is logged</b><p>The first call, email, LinkedIn message or meeting by the lead owner after the MQL time.</p></div>
+      <div class="step"><small>4 · Reporting</small><b>SLA is measured</b><p>Hours from MQL to first touch, with a Monday 8 a.m. snapshot of the prior week.</p></div>
+      <div class="step"><small>5 · Weekly review</small><b>Misses are worked</b><p>A cross-functional review tags a reason for every miss and agrees on fixes.</p></div>
     </div>
     <div class="grid2">
-      <div class="card"><h3>Definitions</h3><p class="sub">The rules agreed with BDR/SDR leadership before launch.</p>
+      <div class="card"><h3>The Rules</h3><p class="sub">Agreed with BDR/SDR leadership before launch.</p>
         <dl class="defs">
+          <dt>First touch</dt><dd>A call, email, LinkedIn message or meeting logged by the lead owner.</dd>
           <dt>Within SLA</dt><dd>First touch within 24 hours of the MQL time.</dd>
-          <dt>Late</dt><dd>First touch logged, but more than 24 hours after the MQL time.</dd>
-          <dt>Not followed up</dt><dd>No call or email logged by the snapshot.</dd>
-          <dt>Raw compliance</dt><dd>MQLs within SLA ÷ all MQLs, as of the snapshot.</dd>
-          <dt>Adjusted compliance</dt><dd>Credits the reasons validated in review (below), so reps are measured on what they could control.</dd>
+          <dt>Late</dt><dd>First touch logged after 24 hours.</dd>
+          <dt>Not followed up</dt><dd>No touch logged by the snapshot.</dd>
+          <dt>Valid reasons</dt><dd>LeanData reassignment (clock restarts), OOO/PTO (excluded), or touched after the snapshot (counted as met). Anything else is a true miss.</dd>
         </dl>
-        <div class="formula">Adjusted = (Within SLA + Routing reassignment + Touched after snapshot) ÷ (All MQLs − OOO / PTO)</div>
+        <div class="formula">Adjusted = (Within SLA + Reassigned + Touched after snapshot) ÷ (All MQLs − OOO/PTO)</div>
       </div>
-      <div class="card"><h3>Reasons for a Late or Missed MQL</h3><p class="sub">Tagged by the manager during the weekly review.</p>
-        <dl class="defs">
-          <dt>Routing reassignment</dt><dd>The lead changed owner, so the 24-hour clock restarts at reassignment. Counted as met if touched within 24 hours of the new owner getting it.</dd>
-          <dt>OOO / PTO</dt><dd>The owner was out when the MQL arrived. Left out of the rep's score and flagged as a coverage gap to fix.</dd>
-          <dt>Touched after snapshot</dt><dd>The rep had already followed up, but the activity was logged after the report was captured. Counted as met.</dd>
-          <dt>No reason (true miss)</dt><dd>No valid reason. Stays a miss and is followed up by the manager.</dd>
-        </dl>
+      <div class="card"><h3>My Role</h3><p class="sub">I drove the initiative end to end.</p>
+        <ol class="timeline">
+          <li><b>Analyzed the baseline</b> in Marketo and Salesforce data and found Free Trial and Event MQLs waited days for a first touch.</li>
+          <li><b>Set the 24-hour SLA</b> and its rules with NA and EMEA BDR/SDR leadership.</li>
+          <li><b>Built the reporting:</b> compliance by region, rep and source, plus the weekly review page.</li>
+          <li><b>Drove the weekly cross-functional review</b> with BDR/SDR leadership, Sales Ops (LeanData routing) and Marketing Ops (Marketo handoff).</li>
+          <li><b>Fixed root causes</b> found in review, such as routing gaps and coverage during PTO.</li>
+        </ol>
       </div>
-    </div>
-    <div class="card"><h3>How the Initiative Ran</h3><p class="sub">From analysis to an enforced, reviewed SLA.</p>
-      <ol class="timeline">
-        <li><b>Analyze the baseline.</b> Pulled MQL and activity history from Marketo and Salesforce and found Free Trial and Event MQLs waited days for a first touch, and slow follow-up converted to SQL far less often.</li>
-        <li><b>Agree on the SLA.</b> Set a 24-hour first-touch SLA and the definitions above with NA and EMEA BDR/SDR leadership.</li>
-        <li><b>Build the reporting.</b> Compliance by region, team, rep and source, plus the weekly review pack and a list of MQLs not yet followed up.</li>
-        <li><b>Enforce it weekly.</b> Ran a weekly review with NA and EMEA leadership: walk the misses, tag reasons, assign follow-ups.</li>
-        <li><b>Fix the root causes.</b> Used the reasons to fix routing gaps and add backup coverage when reps are out of office.</li>
-      </ol>
     </div>
   </section>
 
@@ -234,12 +218,12 @@ ol.timeline b{color:var(--ink)}
 <script>
 /* ---------- Sample data: one record per MQL, generated from a fixed seed ---------- */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const rnd = mulberry32(20250106);
+const rnd = mulberry32(20230102);
 const gauss = () => { let u=0,v=0; while(!u)u=rnd(); while(!v)v=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
 const pick = (arr, w) => { let s=0; const t=rnd()*w.reduce((a,b)=>a+b,0); for(let i=0;i<arr.length;i++){ s+=w[i]; if(t<s) return arr[i]; } return arr[arr.length-1]; };
 
 const N_WEEKS = 26, LAUNCH = 8;                     // weeks 0–7 are the baseline; SLA launches in week 8
-const START = new Date(2025, 0, 6);                 // Monday, Jan 6, 2025
+const START = new Date(2023, 0, 2);                 // Monday, Jan 2, 2023
 const weekStart = w => new Date(START.getTime() + w*7*864e5);
 const fmtD = d => d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
 const fmtDY = d => d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
@@ -384,13 +368,12 @@ function lines(series, { label }) {
 /* ---------- Baseline view ---------- */
 function renderBaseline() {
   const R = state.bRegion, list = MQLS.filter(m => PRE_W(m.w) && inRegion(R)(m)), S = stats(list);
-  document.getElementById('b-range').textContent = `The 8 weeks before launch, ${fmtD(weekStart(0))} to ${fmtDY(new Date(weekStart(LAUNCH).getTime() - 864e5))}: MQL history from Marketo joined to call and email activity in Salesforce.`;
+  document.getElementById('b-range').textContent = `The 8 weeks before launch, ${fmtD(weekStart(0))} to ${fmtDY(new Date(weekStart(LAUNCH).getTime() - 864e5))}: MQL history from Marketo joined to first-touch activity in Salesforce (calls, emails, LinkedIn messages and meetings).`;
   document.getElementById('b-kpis').innerHTML =
     kpi('MQLs', fmt(S.n), 'created in the baseline period') +
     kpi('Touched Within 24 Hours', pct(S.rate), `${fmt(S.ok)} of ${fmt(S.n)} MQLs`) +
     kpi('Median Time to First Touch', hrs(S.med), 'for MQLs that were touched') +
-    kpi('Never Touched', pct(S.none / S.n), `${fmt(S.none)} MQLs with no call or email`) +
-    kpi('MQL-to-SQL Conversion', pct(S.sql, 1), 'across all baseline MQLs');
+    kpi('Never Touched', pct(S.none / S.n), `${fmt(S.none)} MQLs with no touch at all`);
 
   const bySrc = SOURCES.map(src => ({ name: src, ...stats(list.filter(m => m.src === src)) }));
   const slow = bySrc.filter(r => r.name === 'Free Trial' || r.name === 'Event');
@@ -399,7 +382,7 @@ function renderBaseline() {
   const lift = sp[0].v / sp[3].v;
   document.getElementById('b-findings').innerHTML =
     `<div class="finding"><b>Free Trial and Event MQLs waited days</b><p>Median first touch was ${hrs(slow[0].med)} for Free Trial and ${hrs(slow[1].med)} for Event MQLs, which make up ${pct(slowShare)} of all MQLs.</p></div>` +
-    `<div class="finding"><b>Many MQLs were never touched</b><p>${pct(slow[0].none / slow[0].n)} of Free Trial and ${pct(slow[1].none / slow[1].n)} of Event MQLs had no call or email at all.</p></div>` +
+    `<div class="finding"><b>Many MQLs were never touched</b><p>${pct(slow[0].none / slow[0].n)} of Free Trial and ${pct(slow[1].none / slow[1].n)} of Event MQLs were never touched at all.</p></div>` +
     `<div class="finding good"><b>Speed drives conversion</b><p>MQLs touched within an hour became SQLs ${lift.toFixed(1)}× as often as those first touched after 3 days. That made the case for a 24-hour SLA.</p></div>`;
 
   const maxH = Math.max(110, ...bySrc.map(r => r.med || 0));
@@ -409,11 +392,6 @@ function renderBaseline() {
   document.getElementById('b-speed').innerHTML = vbars(sp, { max: 0.25, label: 'MQL to SQL conversion by response speed',
     fmtV: r => pct(r.v, 1), colorOf: (r, i) => ['#1F7A4D','#4E9A6E','#E7B04A','#D9675C','#B9C4BC'][i] });
 
-  const rows = [];
-  SOURCES.forEach(src => ['NA','EMEA'].forEach(reg => { if (R !== 'All' && reg !== R) return; rows.push({ src, reg, ...stats(list.filter(m => m.src === src && m.region === reg)) }); }));
-  document.getElementById('b-table').innerHTML = `<table><thead><tr><th>Source</th><th class="l">Region</th><th>MQLs</th><th>Within 24h</th><th>Median Time to Touch</th><th>Never Touched</th><th>MQL to SQL</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td>${r.src}</td><td class="l">${r.reg}</td><td>${fmt(r.n)}</td><td>${meter(r.rate)}${pct(r.rate)}</td><td>${hrs(r.med)}</td><td>${pct(r.none / r.n)}</td><td>${pct(r.sql, 1)}</td></tr>`).join('') +
-    `</tbody><tfoot><tr><td>All sources</td><td class="l">${R === 'All' ? 'NA + EMEA' : R}</td><td>${fmt(S.n)}</td><td>${meter(S.rate)}${pct(S.rate)}</td><td>${hrs(S.med)}</td><td>${pct(S.none / S.n)}</td><td>${pct(S.sql, 1)}</td></tr></tfoot></table>`;
 }
 
 /* ---------- Compliance view ---------- */
@@ -424,17 +402,12 @@ function renderCompliance() {
     kpi('SLA Compliance (Raw)', pct(now.rate), `${delta(now.rate, pre.rate)} vs. ${pct(pre.rate)} before launch`) +
     kpi('Adjusted Compliance', pct(now.adj), 'after validated reasons · 90% target') +
     kpi('Median Time to First Touch', hrs(now.med), `down from ${hrs(pre.med)} before launch`) +
-    kpi('Not Followed Up', pct(now.none / now.n), `down from ${pct(pre.none / pre.n)} before launch`) +
     kpi('MQL-to-SQL Conversion', pct(now.sql, 1), `up from ${pct(pre.sql, 1)} before launch`);
 
   const weekly = w => stats(MQLS.filter(m => m.w === w && f(m)));
   const W = [...Array(N_WEEKS).keys()].map(weekly);
   const series = [{ name: 'Raw compliance', color: 'var(--accent-2)', vals: W.map(s => s.rate) },
                   { name: 'Adjusted compliance', color: 'var(--info)', vals: W.map((s, w) => w < LAUNCH ? null : s.adj), width: 2 }];
-  if (R === 'All') {
-    series.push({ name: 'NA raw', color: '#7FB394', dash: '3 4', width: 1.6, vals: [...Array(N_WEEKS).keys()].map(w => stats(MQLS.filter(m => m.w === w && m.region === 'NA')).rate) });
-    series.push({ name: 'EMEA raw', color: '#C9A15A', dash: '3 4', width: 1.6, vals: [...Array(N_WEEKS).keys()].map(w => stats(MQLS.filter(m => m.w === w && m.region === 'EMEA')).rate) });
-  }
   document.getElementById('c-trend').innerHTML = lines(series, { label: 'Weekly SLA compliance' });
   document.getElementById('c-trend-legend').innerHTML = series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('') + `<span><i style="background:transparent;border-top:2px dashed var(--accent);border-radius:0;height:0;width:14px;vertical-align:3px"></i>90% target</span>`;
 
@@ -442,10 +415,6 @@ function renderCompliance() {
     SOURCES.map(src => { const a = stats(MQLS.filter(m => PRE_W(m.w) && f(m) && m.src === src)), b = stats(MQLS.filter(m => LAST8(m.w) && f(m) && m.src === src));
       return `<tr><td>${src}</td><td>${pct(a.rate)}</td><td>${compliancePill(b.rate)}</td><td>${delta(b.rate, a.rate)}</td><td>${hrs(b.med)}</td></tr>`; }).join('') + `</tbody></table>`;
 
-  const teams = TEAMS.filter(t => R === 'All' || t.region === R);
-  document.getElementById('c-team').innerHTML = `<table><thead><tr><th>Team</th><th>MQLs</th><th>Raw</th><th>Adjusted</th><th>Median Touch</th></tr></thead><tbody>` +
-    teams.map(t => { const s = stats(MQLS.filter(m => LAST8(m.w) && m.mgr === t.mgr));
-      return `<tr><td>${t.region} ${t.role}<small>${t.mgr}</small></td><td>${fmt(s.n)}</td><td>${pct(s.rate)}</td><td>${compliancePill(s.adj)}</td><td>${hrs(s.med)}</td></tr>`; }).join('') + `</tbody></table>`;
 }
 
 /* ---------- Weekly review view ---------- */
@@ -460,14 +429,12 @@ function renderReview() {
     kpi('Adjusted Compliance', pct(S.adj), `${delta(S.adj, P.adj)} vs. prior week · target 90%`);
 
   const seg = (v, c, t) => v ? `<div style="width:${100 * v / S.n}%;background:${c}" title="${t}: ${v}">${v / S.n > 0.06 ? v : ''}</div>` : '';
-  document.getElementById('r-bar').innerHTML = `<div class="bar100">${seg(S.ok, 'var(--accent-2)', 'Within 24 hours')}${seg(S.late, 'var(--late-fill)', 'Late')}${seg(S.none, 'var(--miss-fill)', 'Not followed up')}</div>
-    <div class="tbl"><table><thead><tr><th>Status</th><th>MQLs</th><th>Share</th></tr></thead><tbody>
-      <tr><td>Within 24 hours</td><td>${fmt(S.ok)}</td><td>${pct(S.ok / S.n)}</td></tr>
-      <tr><td>Late (over 24 hours)</td><td>${fmt(S.late)}</td><td>${pct(S.late / S.n)}</td></tr>
-      <tr><td>Not followed up</td><td>${fmt(S.none)}</td><td>${pct(S.none / S.n)}</td></tr></tbody></table></div>`;
+  const box = (v, label, c) => `<div style="border:1px solid var(--line);border-left:4px solid ${c};border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;font-weight:800;line-height:1.1">${pct(v / S.n)}</b><span style="font-size:13.5px;color:var(--ink-2)">${label} · ${fmt(v)} MQLs</span></div>`;
+  document.getElementById('r-bar').innerHTML = `<div class="bar100" style="height:44px">${seg(S.ok, 'var(--accent-2)', 'Within 24 hours')}${seg(S.late, 'var(--late-fill)', 'Late')}${seg(S.none, 'var(--miss-fill)', 'Not followed up')}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 6px">${box(S.ok, 'Within 24 hours', 'var(--accent-2)')}${box(S.late, 'Late', 'var(--late-fill)')}${box(S.none, 'Not followed up', 'var(--miss-fill)')}</div>`;
 
   const misses = S.late + S.none;
-  const DESC = { 'Routing reassignment':'Lead changed owner; clock restarts. Counted as met.', 'OOO / PTO':'Owner was out; excluded from the rep\'s score.', 'Touched after snapshot':'Already followed up; logged after the report ran. Counted as met.', 'No reason (true miss)':'Stays a miss; manager follows up with the rep.' };
+  const DESC = { 'Routing reassignment':'LeanData reassigned the lead; the clock restarts. Counted as met.', 'OOO / PTO':'Owner was out; excluded from the rep\'s score.', 'Touched after snapshot':'Already followed up; logged after the report ran. Counted as met.', 'No reason (true miss)':'Stays a miss; manager follows up with the rep.' };
   document.getElementById('r-reasons').innerHTML = REASONS.map(r => `<div class="reason"><b>${r}</b><em>${S.rc[r]} <small style="color:var(--ink-3);font-weight:700">(${misses ? pct(S.rc[r] / misses) : '0%'})</small></em><div class="rb"><i style="width:${misses ? 100 * S.rc[r] / misses : 0}%;background:${R_COLOR[r]}"></i></div><span>${DESC[r]}</span></div>`).join('');
 
   const reps = REPS.filter(r => R === 'All' || r.region === R).map(r => {
@@ -475,25 +442,10 @@ function renderReview() {
     const top = REASONS.map(x => [x, s.rc[x]]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0];
     return { ...r, s, top };
   });
-  document.getElementById('r-reps').innerHTML = `<table><thead><tr><th>Rep</th><th class="l">Manager</th><th>MQLs</th><th>Within 24h</th><th>Late</th><th>Not Followed Up</th><th>Raw</th><th>Adjusted</th><th class="l">Top Reason</th></tr></thead><tbody>` +
-    reps.map(r => `<tr><td>${r.name}<small>${r.region} ${r.role}</small></td><td class="l">${r.mgr}</td><td>${r.s.n}</td><td>${r.s.ok}</td><td>${r.s.late}</td><td>${r.s.none}</td><td>${r.s.n ? pct(r.s.rate) : '—'}</td><td>${r.s.n ? compliancePill(r.s.adj) : '—'}</td><td class="l">${r.top ? `${r.top[0]} (${r.top[1]})` : '<span class="pill gray">None</span>'}</td></tr>`).join('') +
-    `</tbody><tfoot><tr><td>All reps</td><td class="l"></td><td>${S.n}</td><td>${S.ok}</td><td>${S.late}</td><td>${S.none}</td><td>${pct(S.rate)}</td><td>${compliancePill(S.adj)}</td><td class="l"></td></tr></tfoot></table>`;
+  document.getElementById('r-reps').innerHTML = `<table><thead><tr><th>Rep</th><th>MQLs</th><th>Within 24h</th><th>Late</th><th>Not Followed Up</th><th>Adjusted</th><th class="l">Top Reason</th></tr></thead><tbody>` +
+    reps.map(r => `<tr><td>${r.name}<small>${r.region} ${r.role}</small></td><td>${r.s.n}</td><td>${r.s.ok}</td><td>${r.s.late}</td><td>${r.s.none}</td><td>${r.s.n ? compliancePill(r.s.adj) : '—'}</td><td class="l">${r.top ? `${r.top[0]} (${r.top[1]})` : '<span class="pill gray">None</span>'}</td></tr>`).join('') +
+    `</tbody><tfoot><tr><td>All reps</td><td>${S.n}</td><td>${S.ok}</td><td>${S.late}</td><td>${S.none}</td><td>${compliancePill(S.adj)}</td><td class="l"></td></tr></tfoot></table>`;
 
-  const open = list.filter(m => status(m) === 'none').sort((a, b) => b.hoursToSnap - a.hoursToSnap);
-  document.getElementById('r-open-sub').textContent = `${mqls(open.length)} had no call or email logged by the snapshot${open.length > 10 ? '; the 10 oldest are shown' : ''}.`;
-  document.getElementById('r-open').innerHTML = open.length ? `<table><thead><tr><th>Lead</th><th class="l">Source</th><th>Open</th><th class="l">Owner</th><th class="l">Reason</th></tr></thead><tbody>` +
-    open.slice(0, 10).map(m => `<tr><td>${esc(m.company)}<small>${m.id} · MQL ${fmtD(m.created)}</small></td><td class="l">${m.src}</td><td>${Math.round(m.hoursToSnap)} h</td><td class="l">${m.rep}</td><td class="l">${m.reason === 'No reason (true miss)' ? '<span class="pill bad">True miss</span>' : `<span class="pill gray">${m.reason}</span>`}</td></tr>`).join('') + `</tbody></table>` : '<p class="note">Every MQL had a first touch by the snapshot.</p>';
-
-  const acts = [];
-  const oooReps = [...new Set(list.filter(m => m.reason === 'OOO / PTO').map(m => m.rep))];
-  if (S.rc['OOO / PTO']) acts.push(`<b>Cover time off.</b> ${mqls(S.rc['OOO / PTO'])} landed with ${oooReps.slice(0, 2).join(' and ')}${oooReps.length > 2 ? ' and others' : ''} while out. Route new MQLs to a backup rep during PTO.`);
-  if (S.rc['Routing reassignment']) acts.push(`<b>Fix routing.</b> ${mqls(S.rc['Routing reassignment'])} were reassigned before a first touch. Review the assignment rules for the sources involved with Sales Ops.`);
-  const worst = reps.filter(r => r.s.n >= 5 && r.s.adj < 0.9).sort((a, b) => a.s.adj - b.s.adj)[0];
-  if (worst) acts.push(`<b>Coach ${worst.name}.</b> ${pct(worst.s.adj)} adjusted compliance with ${worst.s.rc['No reason (true miss)']} true miss${worst.s.rc['No reason (true miss)'] === 1 ? '' : 'es'}. ${worst.mgr} to review the open MQLs in a 1:1.`);
-  if (S.rc['No reason (true miss)']) acts.push(`<b>Work the true misses today.</b> ${mqls(S.rc['No reason (true miss)'])} with no valid reason. Owners to touch them by end of day; managers confirm in Salesforce.`);
-  if (S.rc['Touched after snapshot']) acts.push(`<b>Log activity same day.</b> ${mqls(S.rc['Touched after snapshot'])} were followed up but logged after the snapshot. Remind reps to log calls and emails before end of day.`);
-  if (!acts.length) acts.push('<b>No actions needed.</b> Every MQL was followed up within the SLA.');
-  document.getElementById('r-actions').innerHTML = acts.slice(0, 5).map((a, i) => `<li><span class="n">${i + 1}</span><span>${a}</span></li>`).join('');
 }
 
 /* ---------- Wiring ---------- */
