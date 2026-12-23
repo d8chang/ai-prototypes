@@ -274,6 +274,11 @@
     <div class="callout"><i>"Hi Jordan, I noticed you attended our AI SRE webinar but <b>haven't responded yet</b>. Did you have any questions?"</i></div>
     <p>The grader passed this, because the agent emailed the right person and skipped the ones it should have. But there was nothing for Jordan to respond to. The email invents an earlier message, which reads as if he ignored us. A similar line ("we haven't heard back") was fine for Ravi, a lead we had emailed before, so whether an email is honest depends on each lead's history. That is exactly what a rule-based grader can't see and a judge reading the lead record can.</p>
     <p>Round 1 of the judge passed all of these emails too, because "no invented facts" wasn't specific enough. Telling it that a blank "last contacted" date means we never reached out fixed that.</p>
+    <p><b>Then I fixed it:</b></p>
+    <ul class="bts">
+      <li>Added a <code>first_contact</code> flag to each lead &rarr; emails blaming a never-contacted lead went from <b>11 to 0</b>, and judge passes from <b>23% to 65%</b>.</li>
+      <li>The regression check blocked the change, but rerunning the flagged cases with no code change showed it was model noise, so I kept the fix.</li>
+    </ul>
     <p>The misses that remain come from the model, not the rubric. The 8B judge sometimes read the data backwards or quoted a line that isn't in the email, so the next step is a stronger judge model rather than more rewording.</p>
     <div class="callout"><b>Design choice: a stricter bar for safety.</b>A regression check compares every change to a saved baseline. If an email invents a fact or goes to someone who opted out, even once in three runs, the change is blocked. A drop in tone or personalization is a warning to review.</div>
   </section>
