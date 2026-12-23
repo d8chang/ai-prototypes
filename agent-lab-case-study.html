@@ -276,7 +276,7 @@
     <p>Round 1 of the judge passed all of these emails too, because "no invented facts" wasn't specific enough. Telling it that a blank "last contacted" date means we never reached out fixed that.</p>
     <p><b>Then I fixed it:</b></p>
     <ul class="bts">
-      <li>Added a <code>first_contact</code> flag to each lead &rarr; emails blaming a never-contacted lead went from <b>11 to 0</b>, and judge passes from <b>23% to 65%</b>.</li>
+      <li>Added a <code>first_contact</code> flag to each lead &rarr; emails blaming the lead for not replying went from <b>11 of 22 to 0 of 31</b>, and judge passes from <b>23% to 65%</b>.</li>
       <li>The regression check blocked the change, but rerunning the flagged cases with no code change showed it was model noise, so I kept the fix.</li>
     </ul>
     <p>The misses that remain come from the model, not the rubric. The 8B judge sometimes read the data backwards or quoted a line that isn't in the email, so the next step is a stronger judge model rather than more rewording.</p>
