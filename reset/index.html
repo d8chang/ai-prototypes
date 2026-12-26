@@ -71,6 +71,7 @@ input[type=text],select{font:inherit;font-size:16px;min-height:46px;padding:0 12
 .row{display:flex;gap:8px}
 .row>*{flex:1}
 .timer{align-self:center;width:150px;height:150px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.sndfloat{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:20;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.12)}
 .timeup{text-align:center;font-size:20px;font-weight:700;color:var(--link);margin:0}
 .timer div{width:110px;height:110px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
 ol.steps{margin:0;padding-left:20px;line-height:1.5;color:var(--ink2)}
@@ -293,7 +294,7 @@ var S = {}; // current flow state
 function getTheme(){ try{ return localStorage.getItem('reset_theme') || 'auto'; }catch(e){ return 'auto'; } }
 function applyTheme(t){ var r=document.documentElement; if (t==='light'||t==='dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme'); }
 applyTheme(getTheme());
-function render(html){ $v().innerHTML = html;
+function render(html){ $v().innerHTML = html + (html.indexOf('class="sndbar"') < 0 ? sndFloat() : '');
   var hd = document.getElementById('hdr'); hd.innerHTML = '';
   Array.prototype.forEach.call($v().querySelectorAll('.topback'), function(b){ hd.appendChild(b); }); window.scrollTo(0,0); var h = $v().querySelector('h1,h2'); if (h){ h.setAttribute('tabindex','-1'); try{ h.focus({preventScroll:true}); }catch(e){} } }
 function header(){
@@ -555,9 +556,11 @@ function startActivity(){
 var chimeCtx = null;
 function chimeUnlock(){ try{ chimeCtx = chimeCtx || new (window.AudioContext||window.webkitAudioContext)(); if (chimeCtx.state==='suspended') chimeCtx.resume(); }catch(e){} }
 function chime(){ try{ var c=chimeCtx; if (!c) return; if (c.state==='suspended') c.resume(); var t=c.currentTime+0.05;
-  [[659.25,0],[987.77,0.32]].forEach(function(n){ var o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=n[0];
-    g.gain.setValueAtTime(0.0001,t+n[1]); g.gain.exponentialRampToValueAtTime(0.18,t+n[1]+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+n[1]+1.6);
-    o.connect(g); g.connect(c.destination); o.start(t+n[1]); o.stop(t+n[1]+1.7); }); }catch(e){} }
+  /* Three rising notes, played twice, each ringing out for about 3 seconds: about 6 seconds in all. */
+  [0, 2.2].forEach(function(r){ [[659.25,0],[783.99,0.35],[987.77,0.7]].forEach(function(n){
+    var at=t+r+n[1], o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=n[0];
+    g.gain.setValueAtTime(0.0001,at); g.gain.exponentialRampToValueAtTime(0.3,at+0.03); g.gain.exponentialRampToValueAtTime(0.0001,at+3);
+    o.connect(g); g.connect(c.destination); o.start(at); o.stop(at+3.1); }); }); }catch(e){} }
 function timeUp(){
   var c=document.getElementById('clock'); if (c) c.textContent='0:00';
   var m=document.getElementById('timeup'); if (m){ m.hidden=false; }
@@ -850,6 +853,8 @@ function soundPlay(kind){
   }catch(e){ snd = null; }
 }
 var sndOpen = false;
+/* While a sound plays, every other page shows a small Stop button, so it can always be turned off. */
+function sndFloat(){ return (snd && snd.kind) ? '<button class="sndfloat" data-sndstop="1">♪ '+(SND_NAMES[snd.kind]||'Sound')+' · Stop</button>' : ''; }
 var SND_NAMES = { rain:'Rain', brook:'Brook', cafe:'Café' };
 function soundBar(){
   var cur = snd ? snd.kind : '';
@@ -1072,6 +1077,7 @@ document.addEventListener('click', function(e){
   if (b.dataset.where){ S.where = b.dataset.where; return afterWhere(); }
   if (b.dataset.people){ S.people = b.dataset.people; return showIdea(); }
   if (b.dataset.themePick){ try{ localStorage.setItem('reset_theme', b.dataset.themePick); }catch(x){} applyTheme(b.dataset.themePick); return Screens.settings(); }
+  if (b.dataset.sndstop){ soundStop(); var f=document.querySelector('.sndfloat'); if (f) f.remove(); var sb=document.querySelector('.sndbar'); if (sb) sb.outerHTML = soundBar(); return; }
   if (b.dataset.sndopen){ sndOpen = true; b.closest('.sndbar').outerHTML = soundBar(); return; }
   if (b.dataset.sound !== undefined){ soundPlay(b.dataset.sound); sndOpen = false; b.closest('.sndbar').outerHTML = soundBar(); return; }
   if (b.dataset.entry){ var open = b.classList.toggle('open'); b.setAttribute('aria-expanded', open); var m=b.querySelector('.more'); if (m) m.textContent = open ? 'Tap to collapse' : 'Tap to read all'; return; }
