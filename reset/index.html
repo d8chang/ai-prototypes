@@ -551,13 +551,17 @@ function startActivity(){
     var l = Math.ceil((endAt - now())/1000); c.textContent = fmt(Math.max(l,0));
     if (l<=0){ clearInterval(tick); document.removeEventListener('visibilitychange', upd); timeUp(); } }
   tick = setInterval(upd, 500); document.addEventListener('visibilitychange', upd);
+  /* Testing shortcut: tap the clock 3 times quickly to jump to the last 10 seconds. */
+  var taps = [], ck = document.getElementById('clock');
+  if (ck) ck.addEventListener('click', function(){ var t = now(); taps = taps.filter(function(x){ return t - x < 1500; }); taps.push(t);
+    if (taps.length >= 3){ taps = []; endAt = Math.min(endAt, now() + 10000); upd(); } });
 }
 /* Time's up: a soft two-note chime, a short buzz on Android, and a kind line on screen. */
 var chimeCtx = null;
 function chimeUnlock(){ try{ chimeCtx = chimeCtx || new (window.AudioContext||window.webkitAudioContext)(); if (chimeCtx.state==='suspended') chimeCtx.resume(); }catch(e){} }
 function chime(){ try{ var c=chimeCtx; if (!c) return; if (c.state==='suspended') c.resume(); var t=c.currentTime+0.05;
-  /* Three rising notes, played twice, each ringing out for about 3 seconds: about 6 seconds in all. */
-  [0, 2.2].forEach(function(r){ [[659.25,0],[783.99,0.35],[987.77,0.7]].forEach(function(n){
+  /* Three rising notes, each ringing out: about 3 seconds in all. */
+  [0].forEach(function(r){ [[659.25,0],[783.99,0.35],[987.77,0.7]].forEach(function(n){
     var at=t+r+n[1], o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=n[0];
     g.gain.setValueAtTime(0.0001,at); g.gain.exponentialRampToValueAtTime(0.3,at+0.03); g.gain.exponentialRampToValueAtTime(0.0001,at+3);
     o.connect(g); g.connect(c.destination); o.start(at); o.stop(at+3.1); }); }); }catch(e){} }
