@@ -65,12 +65,13 @@ h1:focus,h2:focus{outline:none}
 .btn2{font:inherit;font-size:15px;min-height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;width:100%}
 .link{font:inherit;font-size:15px;background:none;border:0;color:var(--link);text-decoration:underline;cursor:pointer;padding:10px 4px;min-height:44px}
 .iconbtn{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--link);cursor:pointer}
-label.f{font-size:14px;font-weight:600}
+label.f,span.f{font-size:14px;font-weight:600}
 input[type=text],select{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 .field{display:flex;flex-direction:column;gap:6px}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
 .timer{align-self:center;width:150px;height:150px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.timeup{text-align:center;font-size:20px;font-weight:700;color:var(--link);margin:0}
 .timer div{width:110px;height:110px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
 ol.steps{margin:0;padding-left:20px;line-height:1.5;color:var(--ink2)}
 textarea{font:inherit;font-size:16px;width:100%;min-height:150px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
@@ -264,6 +265,8 @@ var TIMED = ['stretch','shoulders','yoga','breath','walk5','walk15','lie','close
 function act(id){ for (var i=0;i<ACTS.length;i++) if (ACTS[i].id===id) return ACTS[i]; return null; }
 
 var PROMPTS = ['One thing that went okay today','What is taking up the most space in my head','One thing I can leave until tomorrow','Something small I am looking forward to','Today in three words','Someone who made today a bit easier','One thing I handled well today','One thing that would make tomorrow easier','The best five minutes of today','Something I want to stop carrying','What I need more of this week','What I need less of this week','Something that made me smile today','What I would tell a friend in my shoes','A small win nobody else noticed','What my body is asking for right now','One thing I can say no to','One kind thing I can do for myself tonight','A worry I can set down for now','Where I can be gentler with myself','What enough looks like today'];
+var KIND = ['What I would tell a friend in my shoes','A small win nobody else noticed','What my body is asking for right now','One kind thing I can do for myself tonight','Where I can be gentler with myself','One thing I handled well today','What enough looks like today'];
+var OTHER = PROMPTS.filter(function(p){ return KIND.indexOf(p) < 0; });
 var DRAWINGS = {
   bear: [['Draw a big circle for the head.','<circle cx="100" cy="112" r="56"/>'],['Add two small circles on top for ears.','<circle cx="56" cy="64" r="20"/><circle cx="144" cy="64" r="20"/>'],['Draw an oval near the bottom for the snout.','<ellipse cx="100" cy="132" rx="26" ry="19"/>'],['Fill in a little nose at the top of the oval.','<ellipse class="dot" cx="100" cy="124" rx="8" ry="6"/>'],['Two dots for eyes.','<circle class="dot" cx="78" cy="100" r="4.5"/><circle class="dot" cx="122" cy="100" r="4.5"/>'],['Finish with a small smile.','<path d="M90 138 Q100 147 110 138"/>']],
   cat: [['Draw a wide circle for the head.','<ellipse cx="100" cy="116" rx="60" ry="52"/>'],['Add two triangles on top for ears.','<path d="M54 84 L62 38 L92 68"/><path d="M146 84 L138 38 L108 68"/>'],['Two curved lines for sleepy eyes.','<path d="M68 108 Q78 116 88 108"/><path d="M112 108 Q122 116 132 108"/>'],['A small triangle nose in the middle.','<path class="dot" d="M94 124 L106 124 L100 131 Z"/>'],['A tiny mouth under the nose.','<path d="M100 131 Q94 140 88 136"/><path d="M100 131 Q106 140 112 136"/>'],['Three whiskers on each side.','<path d="M40 122 L80 128"/><path d="M38 134 L80 134"/><path d="M40 146 L80 140"/><path d="M160 122 L120 128"/><path d="M162 134 L120 134"/><path d="M160 146 L120 140"/>']],
@@ -276,6 +279,7 @@ var WHERE = [['home','At home'],['office','At the office'],['out','Outside']];
 /* Ideas are tagged by what they need: desk = doable sitting at a desk, home = needs home, out = outside. At home you can do desk ideas too. */
 var FITS = { home:['home','desk'], office:['desk'], out:['out'] };
 var TIMES = [[5,'5 min'],[15,'15 min'],[30,'30 min']];
+var LIKES = [['Movement','Moving'],['Mind','Calming my mind'],['Senses','Using my senses'],['Nourishment','Food or a warm drink'],['Environment','Fresh air'],['Play','Something fun'],['Rest','Rest'],['Journaling','Writing it down'],['Boundaries','Setting limits']];
 var MOMENTS = ['My last meeting','Lunch','Morning coffee','My commute home','Before bed'];
 
 /* ---------- helpers ---------- */
@@ -308,10 +312,19 @@ function statsByActivity(){
   return m;
 }
 
+function statsByCat(){
+  var m = {};
+  load().checkins.forEach(function(c){
+    if (!c.helped) return; var a = act(c.act); if (!a) return;
+    var k = a.cat === 'Body care' ? 'Rest' : a.cat; m[k] = m[k] || {n:0, yes:0};
+    m[k].n++; if (c.helped !== 'no') m[k].yes++;
+  });
+  return m;
+}
 /* ---------- picking an idea ---------- */
 function candidates(){
   var d = load(), recent = d.checkins.slice(-3).map(function(c){ return c.act; });
-  var st = statsByActivity();
+  var st = statsByActivity(), cs = statsByCat(), likes = (d.profile && d.profile.likes) || [];
   var list = ACTS.filter(function(a){
     if (a.min > S.time) return false;
     if (!a.where.some(function(w){ return FITS[S.where].indexOf(w) >= 0; })) return false;
@@ -325,7 +338,13 @@ function candidates(){
     var s = 1 + Math.random();                       // variety
     if (recent.indexOf(a.id) >= 0) s -= 3;           // not the same thing again
     var p = st[a.id];
-    if (p && p.n >= 2) s += 2 * (p.yes / p.n) - 1;   // only after 2 tries of your own
+    var cat = a.cat === 'Body care' ? 'Rest' : a.cat;
+    if (likes.indexOf(cat) >= 0) s += 1;             // what they said usually helps
+    var q = cs[cat];
+    if (q) s += (q.yes / q.n) - 0.5;                 // learn from the type of idea, from the first answer
+    if (p && p.yes >= 1) s += 1;                     // past wins come first
+    if (p && p.n === 1 && p.yes === 0) s -= 1.5;     // one miss is enough to step back
+    if (p && p.n >= 2) s += 2 * (p.yes / p.n) - 1;   // stronger once you have tried it twice
     if (S.mood <= 2 && a.cat === 'Movement') s += 0.5; // pilot: movement lifted mood most often
     a._s = s;
   });
@@ -335,6 +354,7 @@ function candidates(){
 function whyLine(a){
   var p = statsByActivity()[a.id];
   if (p && p.n >= 2) return 'It has helped you ' + p.yes + ' of ' + p.n + ' times.';
+  if (p && p.n === 1 && p.yes === 1) return 'It helped you last time.';
   var place = S.where==='office' ? 'at the office' : S.where==='home' ? 'at home' : 'outside';
   return (a.min <= 1 ? 'Takes about a minute' : 'Takes about ' + a.min + ' minutes') + '. Works ' + place + (a.paid ? '.' : ', and it’s free.');
 }
@@ -364,11 +384,12 @@ Screens.setup = function(){
   header();
   var p = load().profile || {};
   render(backTo(load().profile ? 'settings' : 'welcome', 'Back')+
-  '<h1>Two quick things</h1>'+
+  '<h1>A few quick things</h1>'+
   '<div class="field"><label class="f" for="nm">First name</label><input id="nm" type="text" autocomplete="given-name" value="'+esc(p.name||'')+'" placeholder="Your first name"></div>'+
   '<div class="field"><label class="f" for="mo">Check in with me after…</label><select id="mo">'+MOMENTS.map(function(m){ return '<option'+(p.moment===m?' selected':'')+'>'+m+'</option>'; }).join('')+'</select></div>'+
   '<div class="row"><div class="field"><label class="f" for="tm">Usually around</label><input id="tm" type="time" value="'+(p.time||'17:30')+'" style="font:inherit;font-size:16px;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%"></div>'+
   '<div class="field"><label class="f" for="fq">How often</label><select id="fq"><option value="weekdays"'+(p.freq==='weekdays'?' selected':'')+'>Weekdays</option><option value="mwf"'+(p.freq!=='weekdays'&&p.freq!=='daily'?' selected':'')+'>Mon, Wed, Fri</option><option value="daily"'+(p.freq==='daily'?' selected':'')+'>Every day</option></select></div></div>'+
+  '<div class="field"><span class="f" id="lk">What usually helps you? Pick any.</span><div class="chips" role="group" aria-labelledby="lk">'+LIKES.map(function(l){ var on=(p.likes||[]).indexOf(l[0])>=0; return '<button class="chip'+(on?' sel':'')+'" data-like="'+l[0]+'" aria-pressed="'+on+'">'+l[1]+'</button>'; }).join('')+'</div><span class="small">Reset suggests these first, then learns from what helps.</span></div>'+
   '<button class="btn" data-go="saveSetup">Continue</button>'+
   '<p class="small">'+(webPushOK() && !needsHomeScreen() ? 'Next, your phone will ask to allow notifications so Reset can remind you. ' : '')+'You can change these anytime.</p>');
 };
@@ -376,7 +397,7 @@ Screens.saveSetup = function(){
   var nm = (document.getElementById('nm').value||'').trim().slice(0,40);
   if (!nm){ document.getElementById('nm').focus(); return; }
   var d = load();
-  d.profile = { name:nm, moment:document.getElementById('mo').value, time:document.getElementById('tm').value||'17:30', freq:document.getElementById('fq').value, paid:!!(d.profile&&d.profile.paid), joined:(d.profile&&d.profile.joined)||now() };
+  d.profile = { name:nm, moment:document.getElementById('mo').value, time:document.getElementById('tm').value||'17:30', freq:document.getElementById('fq').value, paid:!!(d.profile&&d.profile.paid), likes:[].slice.call(document.querySelectorAll('[data-like].sel')).map(function(b){ return b.dataset.like; }), joined:(d.profile&&d.profile.joined)||now() };
   save();
   if (!isNative() && webPushOK() && !needsHomeScreen()){
     S.pushPending = true;
@@ -515,13 +536,32 @@ function startActivity(){
   render('<h2>'+esc(a.name)+'</h2><p class="lead">'+esc(a.line)+'</p>'+
   '<ol class="steps">'+a.steps.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ol>'+
   soundBar()+
-  (TIMED.indexOf(a.id) < 0 ? '<p class="small">No timer for this one. Take your time.</p>' : '<div class="timer" role="timer" aria-label="Time left"><div id="clock">'+fmt(left)+'</div></div>')+
+  (TIMED.indexOf(a.id) < 0 ? '<p class="small">No timer for this one. Take your time.</p>' : '<div class="timer" role="timer" aria-label="Time left"><div id="clock">'+fmt(left)+'</div></div><p id="timeup" class="timeup" role="status" hidden>Time’s up. Nice work.</p>')+
   '<button class="btn" data-go="done">I’m done</button>'+
   (a.book ? '<button class="btn2" data-go="booked">I booked it for later</button>' : '')+
   '<button class="btn2" data-go="back">Pick something else</button>'+
   '<div class="links"><button class="link" data-go="later">Never mind</button></div>');
   clearInterval(tick);
-  tick = setInterval(function(){ left--; var c=document.getElementById('clock'); if (!c){ clearInterval(tick); return; } c.textContent = fmt(Math.max(left,0)); if (left<=0){ clearInterval(tick); c.textContent='Done'; } }, 1000);
+  if (TIMED.indexOf(a.id) < 0) return;
+  chimeUnlock();
+  /* Count from the real clock, so time keeps passing while the phone is locked. */
+  var endAt = now() + left*1000;
+  function upd(){ var c=document.getElementById('clock'); if (!c){ clearInterval(tick); document.removeEventListener('visibilitychange', upd); return; }
+    var l = Math.ceil((endAt - now())/1000); c.textContent = fmt(Math.max(l,0));
+    if (l<=0){ clearInterval(tick); document.removeEventListener('visibilitychange', upd); timeUp(); } }
+  tick = setInterval(upd, 500); document.addEventListener('visibilitychange', upd);
+}
+/* Time's up: a soft two-note chime, a short buzz on Android, and a kind line on screen. */
+var chimeCtx = null;
+function chimeUnlock(){ try{ chimeCtx = chimeCtx || new (window.AudioContext||window.webkitAudioContext)(); if (chimeCtx.state==='suspended') chimeCtx.resume(); }catch(e){} }
+function chime(){ try{ var c=chimeCtx; if (!c) return; if (c.state==='suspended') c.resume(); var t=c.currentTime+0.05;
+  [[659.25,0],[987.77,0.32]].forEach(function(n){ var o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=n[0];
+    g.gain.setValueAtTime(0.0001,t+n[1]); g.gain.exponentialRampToValueAtTime(0.18,t+n[1]+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+n[1]+1.6);
+    o.connect(g); g.connect(c.destination); o.start(t+n[1]); o.stop(t+n[1]+1.7); }); }catch(e){} }
+function timeUp(){
+  var c=document.getElementById('clock'); if (c) c.textContent='0:00';
+  var m=document.getElementById('timeup'); if (m){ m.hidden=false; }
+  chime(); try{ if (navigator.vibrate) navigator.vibrate([180,120,180]); }catch(e){}
 }
 function directBack(){ return S.direct ? backTo(S.fromHome?'home':'journal', S.fromHome?'Back home':'Back') : ''; }
 function actButtons(){ return '<button class="btn" data-go="done">I’m done</button>'+(S.direct ? '' : '<button class="btn2" data-go="back">Pick something else</button><div class="links"><button class="link" data-go="later">Never mind</button></div>'); }
@@ -533,8 +573,11 @@ function showBreathe(a){
 function showJournal(a){
   clearInterval(tick);
   var n = a.prompts ? a.prompts.length : a.n, picks = [];
-  if (S.jStart === undefined) S.jStart = Math.floor(Math.random()*PROMPTS.length);
-  for (var i=0;i<n;i++) picks.push(a.prompts ? a.prompts[i] : PROMPTS[(S.jStart+i)%PROMPTS.length]);
+  if (S.jStart === undefined){ S.jStart = Math.floor(Math.random()*OTHER.length); S.kStart = Math.floor(Math.random()*KIND.length); S.jRound = 0; }
+  /* Self-kindness prompts landed best in the beta: one leads every set (every other set for a single prompt). */
+  if (a.prompts) picks = a.prompts.slice();
+  else { if (n > 1 || S.jRound % 2 === 0) picks.push(KIND[S.kStart % KIND.length]);
+         for (var i=0; picks.length<n; i++) picks.push(OTHER[(S.jStart+i) % OTHER.length]); }
   render(directBack()+'<div class="small">'+esc(a.name)+'</div><h2>'+(n===1 ? esc(picks[0])+'.' : 'A line for each.')+'</h2>'+
   '<p class="small">Save keeps it only on this phone, so you can look back later. Let it go keeps nothing. No one else sees it, including Deborah.</p>'+soundBar()+
   (n===1 ? '<label class="sr" for="j0">'+esc(picks[0])+'</label><textarea id="j0" class="line" placeholder="One line is enough."></textarea>'
@@ -721,9 +764,9 @@ Screens.privacy = function(){
   header();
   render(backTo(load().profile?'home':'welcome','Back')+'<h1>Your data, in plain words</h1>'+
   '<div class="card facts">'+
-  '<div><b>Only on your phone</b><span>Your name, everything you write, and the exact ideas you tried, like “walk around the block.” No one else sees these.</span></div>'+
+  '<div><b>Only on your phone</b><span>Your name, what usually helps you, everything you write, and the exact ideas you tried, like “walk around the block.” No one else sees these.</span></div>'+
   '<div><b>Why</b><span>To show which ideas work for you, like “walks helped 3 of 4.”</span></div>'+
-  '<div><b>What Deborah sees</b><span>Anonymous taps under a random id, like “Tuesday: low mood, 5 minutes, a movement idea, it helped,” plus how often you asked for another idea and the days you tapped “I did it” on a reminder, with how you felt after. She can’t tell who you are.</span></div>'+
+  '<div><b>What Deborah sees</b><span>Anonymous taps under a random id, like “Tuesday: low mood, 5 minutes, a movement idea, it helped,” plus how often you asked for another idea and the days you tapped “I did it” on a reminder, and whether it helped. She can’t tell who you are.</span></div>'+
   '<div><b>Reminders</b><span>If you turn them on, Reset keeps an anonymous device address, your reminder time and time zone so it can send them. No name or email. Turning reminders off removes it.</span></div>'+
   '<div><b>Journal and vent box</b><span>Saved entries stay only on this phone so you can look back. “Let it go” saves nothing.</span></div>'+
   '<div><b>How long</b><span>Until you delete it. Clearing this site’s data also deletes it.</span></div>'+
@@ -962,14 +1005,15 @@ function nudgeScreen(i){
 function nudgeDone(){
   var d=load(); if (!d.profile) return Screens.welcome();
   d.nudges = d.nudges || []; d.nudges.push({ t:now() }); save(); shareEvent({ type:'nudge', day:dayStr(now()) });
-  header(); render('<h2>Nice. That counts.</h2><div class="bubble">How do you feel now?</div>'+
-    '<div class="chips">'+MOODS.map(function(m,i){ return '<button class="chip" data-nmood="'+(i+1)+'">'+m+'</button>'; }).join('')+'</div>'+
+  header(); render('<h2>Nice. That counts.</h2><div class="bubble">Did that help?</div>'+
+    '<div class="chips">'+NHELP.map(function(h){ return '<button class="chip" data-nhelp="'+h[0]+'">'+h[1]+'</button>'; }).join('')+'</div>'+
     '<div class="links"><button class="link" data-go="checkin">Give me one idea instead</button><button class="link" data-go="home">Skip</button></div>');
 }
-/* One tap after a nudge: how they feel now (kept with the nudge, shared as an anonymous count). */
-function nudgeMood(m){
-  var d=load(), last=(d.nudges||[]).slice(-1)[0]; if (last) last.mood=m; save();
-  shareEvent({ type:'nudgemood', day:dayStr(now()), mood:m });
+/* One tap after a nudge: did it help (kept with the nudge, shared as an anonymous count). */
+var NHELP = [['better','Better'],['same','Same'],['no','Not really']];
+function nudgeHelp(h){
+  var d=load(), last=(d.nudges||[]).slice(-1)[0]; if (last) last.helped=h; save();
+  shareEvent({ type:'nudgehelp', day:dayStr(now()), helped:h });
   header(); render('<h2>Thanks.</h2><p class="lead">'+esc(GRACE[(d.nudges||[]).length % GRACE.length])+'</p><button class="btn" data-go="home">Done</button><button class="btn2" data-go="checkin">One more idea</button>');
 }
 
@@ -1011,7 +1055,7 @@ function go(name){
       '<button class="btn" data-go="ventback">Continue check-in</button><button class="btn2" data-go="home">Back home</button>');
     return; }
   if (name==='ventback'){ return stepMood(); }
-  if (name==='jnext'){ S.jStart = (S.jStart||0) + 3; return showJournal(act(S.act)); }
+  if (name==='jnext'){ S.jStart = (S.jStart||0) + 3; S.kStart = (S.kStart||0) + 1; S.jRound = (S.jRound||0) + 1; return showJournal(act(S.act)); }
   if (name==='dnext'){ return showDraw(act(S.act), S.drawStep+1); }
   if (name==='dundo'){ padHist.pop(); return paint(); }
   if (name==='dclear'){ padHist = []; return paint(); }
@@ -1021,7 +1065,8 @@ function go(name){
 document.addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.go) return go(b.dataset.go);
-  if (b.dataset.nmood){ return nudgeMood(+b.dataset.nmood); }
+  if (b.dataset.like){ var on=!b.classList.contains('sel'); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); return; }
+  if (b.dataset.nhelp){ return nudgeHelp(b.dataset.nhelp); }
   if (b.dataset.mood){ S.mood = +b.dataset.mood; return stepTime(); }
   if (b.dataset.time){ S.time = +b.dataset.time; return stepWhere(); }
   if (b.dataset.where){ S.where = b.dataset.where; return afterWhere(); }
@@ -1043,6 +1088,9 @@ document.addEventListener('click', function(e){
   if (isNative()){ nudgeSetup(); if (d.profile && d.profile.notify) scheduleNudges(); }
   if ('serviceWorker' in navigator && !isNative() && location.protocol === 'https:'){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }
   if (d.profile && d.profile.push && webPushOK() && Notification.permission === 'granted') pushOn();
+  /* Opening Reset clears the badge a reminder put on the app icon. */
+  function clearBadge(){ try{ if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function(){}); }catch(e){} }
+  clearBadge(); document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') clearBadge(); });
   window.addEventListener('hashchange', function(){ if (location.hash) route(); });
   /* A tapped reminder tells the open app which screen to show. */
   try{ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.reset) route(ev.data.reset); }); }catch(e){}
@@ -1050,7 +1098,7 @@ document.addEventListener('click', function(e){
   function route(to){
     var h = typeof to === 'string' ? to : location.hash, dd = load();
     if (h === '#checkin' || h === '#did' || h.indexOf('#nudge-') === 0){ try{ history.replaceState(null, '', location.pathname); }catch(e){} }
-    if (h.indexOf('#nudge-') === 0 && dd.profile) return nudgeDone(); /* tapping a nudge logs it and asks how they feel */
+    if (h.indexOf('#nudge-') === 0 && dd.profile) return nudgeDone(); /* tapping a nudge logs it and asks if it helped */
     if (h === '#checkin' && dd.profile) return Screens.checkin();
     if (h === '#did' && dd.profile) return nudgeDone();
     dd.profile ? Screens.home() : Screens.welcome();

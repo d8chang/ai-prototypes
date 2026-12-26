@@ -1,5 +1,5 @@
 /* Reset offline cache and reminders. Only the app shell is cached; no answers pass through here. */
-var CACHE = 'reset-v2.45';
+var CACHE = 'reset-v2.46';
 var FILES = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== CACHE && k !== 'reset-prefs'; }).map(function(k){ return caches.delete(k); })); })); self.clients.claim(); });
@@ -23,6 +23,8 @@ var NUDGES = [
 self.addEventListener('push', function(e){
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
   var i = Math.abs(parseInt(d.n, 10) || 0) % NUDGES.length;
+  /* A badge on the app icon, like a text, so a reminder that slid away isn't forgotten. Cleared when Reset opens. */
+  try{ if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(1).catch(function(){}); }catch(x){}
   e.waitUntil(caches.open('reset-prefs').then(function(c){ return c.match('prefs'); }).then(function(r){ return r ? r.json() : {}; }).catch(function(){ return {}; }).then(function(p){
     var name = (p && p.name) || 'Hey', n = NUDGES[i];
     /* Every 3rd reminder (on whatever days this person chose) invites a full check-in instead of a nudge. */
