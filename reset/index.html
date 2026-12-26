@@ -537,7 +537,7 @@ function startActivity(){
   render('<h2>'+esc(a.name)+'</h2><p class="lead">'+esc(a.line)+'</p>'+
   '<ol class="steps">'+a.steps.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ol>'+
   soundBar()+
-  (TIMED.indexOf(a.id) < 0 ? '<p class="small">No timer for this one. Take your time.</p>' : '<div class="timer" role="timer" aria-label="Time left"><div id="clock">'+fmt(left)+'</div></div><p id="timeup" class="timeup" role="status" hidden>Time’s up. Nice work.</p>')+
+  (TIMED.indexOf(a.id) < 0 ? '<p class="small">No timer for this one. Take your time.</p>' : '<div class="timer" role="timer" aria-label="Time left"><div id="clock">'+fmt(left)+'</div></div><p id="timeup" class="timeup" role="status" hidden>Time’s up. Nice work.</p>'+(isIOS() ? '<p class="small" style="text-align:center;margin:0">A soft chime plays when time is up. Turn off silent mode to hear it.</p>' : ''))+
   '<button class="btn" data-go="done">I’m done</button>'+
   (a.book ? '<button class="btn2" data-go="booked">I booked it for later</button>' : '')+
   '<button class="btn2" data-go="back">Pick something else</button>'+
@@ -551,10 +551,6 @@ function startActivity(){
     var l = Math.ceil((endAt - now())/1000); c.textContent = fmt(Math.max(l,0));
     if (l<=0){ clearInterval(tick); document.removeEventListener('visibilitychange', upd); timeUp(); } }
   tick = setInterval(upd, 500); document.addEventListener('visibilitychange', upd);
-  /* Testing shortcut: tap the clock 3 times quickly to jump to the last 10 seconds. */
-  var taps = [], ck = document.getElementById('clock');
-  if (ck) ck.addEventListener('click', function(){ var t = now(); taps = taps.filter(function(x){ return t - x < 1500; }); taps.push(t);
-    if (taps.length >= 3){ taps = []; endAt = Math.min(endAt, now() + 10000); upd(); } });
 }
 /* Time's up: a soft two-note chime, a short buzz on Android, and a kind line on screen. */
 var chimeCtx = null;
