@@ -340,7 +340,6 @@ button.src:hover{border-color:var(--green-500);color:var(--green-800)}
 .reroute p{margin:0;font-size:13.5px;color:var(--ink-2)}
 
 .tk-wait{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);background:var(--bg);border-radius:var(--r-sm);padding:6px 6px 6px 12px}
-.reroute-step{border-left:3px solid var(--green-700);padding:6px 10px;background:rgba(0,0,0,.03);border-radius:6px}
 .tk-reminded{color:var(--green-700);font-weight:600;display:inline-flex;gap:5px;align-items:center;padding:5px 8px}
 .approval-reminder{align-self:flex-start;background:var(--green-800);color:var(--lime);font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:var(--r-pill);display:inline-flex;gap:6px;align-items:center}
 
@@ -1017,14 +1016,18 @@ function classify(raw) {
   const t = norm(raw);
   const tool = findTool(t);
   if (tool && (ACCESS_RE.test(t) || t.split(' ').length <= 2)) return { type: 'flow', genie: 'it', tool };
-  let best = null, bestS = 0;
-  for (const e of KB) { const s = score(t, e.terms); if (s > bestS) { best = e; bestS = s; } }
-  if (best && bestS >= 4) return { type: 'answer', genie: best.genie, entry: best };
   if (ACCESS_NO_TOOL_RE.test(t)) return { type: 'catalog', genie: 'it' };
-  if (tool) return { type: 'domain', genie: 'it' };
-  let g = null, gS = 0;
-  for (const id of GENIE_ORDER) { const s = score(t, GENIES[id].dom); if (s > gS) { g = id; gS = s; } }
-  if (g && gS >= 3) return { type: 'domain', genie: g };
+  /* One routing decision: score every genie once, on its known questions and its topic words together.
+     Confidence = the stronger of (best known-question score ÷ 4) and (topic score ÷ 3); 1.0 or more is a strong match.
+     The top genie gets the question if it's a strong match. That genie then answers from its documents, or says it has no sourced answer. */
+  let g = null, conf = 0, entry = null;
+  for (const id of GENIE_ORDER) {
+    let e = null, kb = 0;
+    for (const x of KB) if (x.genie === id) { const sc = score(t, x.terms); if (sc > kb) { kb = sc; e = x; } }
+    const c = Math.max(kb / 4, score(t, GENIES[id].dom) / 3, tool && id === 'it' ? 1 : 0);
+    if (c > conf) { conf = c; g = id; entry = kb >= 4 ? e : null; }
+  }
+  if (g && conf >= 1) return entry ? { type: 'answer', genie: g, entry, conf } : { type: 'domain', genie: g, conf };
   const closest = GENIE_ORDER
     .map(id => ({ id, s: GENIES[id].weak.filter(w => new RegExp('\\b' + w).test(t)).length }))
     .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map(x => x.id);
@@ -2103,8 +2106,7 @@ function traceRow(t) {
       ${who}<span class="tr-out">${t.rerouted ? `Employee rerouted to ${esc(GENIES[t.rerouted].name)}` : esc(t.outcome)}</span><span class="tr-ms">${(total / 1000).toFixed(1)} s</span></summary>
     <div class="tr-body">
       <p><b>Check:</b> ${CHECK_LABEL[t.check]}${t.check !== 'ok' ? '. No genie or document was called.' : ''}</p>
-      <div class="spans" role="img" aria-label="Time spent in each step">${spans}</div>
-      ${t.rerouted ? `<p class="reroute-step"><b>Next step, by the employee:</b> selected <b>Not the right genie?</b> and rerouted the question from ${esc(GENIES[t.genie].name)} to <b>${esc(GENIES[t.rerouted].name)}</b>. Sparky logs this as a routing correction.</p>` : ''}
+      <div class="spans" role="img" aria-label="Time spent in each step">${spans}${t.rerouted ? `<span class="span-name">Employee rerouted to ${esc(GENIES[t.rerouted].name)}</span><span class="span-ms">—</span><span class="span-track" title="Employee selected Not the right genie?"><span class="span-bar" style="left:calc(100% - 8px);width:8px;background:var(--amber,#E7B04A)"></span></span>` : ''}</div>
       ${t.sources.length ? `<p><b>Sources cited:</b> ${t.sources.map(esc).join(', ')}</p>` : ''}
       <p><b>Signals from the employee:</b> ${sig.length ? sig.join(' · ') : 'None yet'}</p>
     </div></details>`;
