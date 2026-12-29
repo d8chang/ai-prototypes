@@ -615,7 +615,7 @@ button.src:hover{border-color:var(--green-500);color:var(--green-800)}
         <li class="arch-step arch-ai">
           <span class="arch-kicker">3 · Understand</span>
           <strong>Genies</strong>
-          <span>One OpenAI assistant per team, like IT Support and Procurement. Each retrieves from its own knowledge (RAG) and decides whether to answer or take an action.</span>
+          <span>One OpenAI assistant per team, like IT Support and Procurement. Each first decides what the question needs: an answer from its own knowledge (RAG) or an action, like opening a ticket. Then it searches or acts.</span>
           <span class="arch-tag">AI</span>
           <div class="arch-sub"><small>Knowledge</small><span>Confluence, Google Drive, and Workato files, synced into each genie's vector store</span></div>
         </li>
@@ -1495,7 +1495,8 @@ function rephraseOpts(gid, q, turn, again) {
          <p>I searched the ${esc(G.team)} team's documents and couldn't find a sourced answer to it as asked, so I won't guess.</p>
          <p><strong>Could you ask it another way?</strong> A detail helps, such as the system, the document, or what you're trying to get done. Your next message comes straight to me.</p>
          <p class="muted">For something unrelated, select <strong>New question</strong> by the message box.</p>
-         <h4>Or, if one of these is what you meant</h4><div class="chips">${qs}</div>`,
+         <h4>Or, if one of these is what you meant</h4><div class="chips">${qs}</div>
+         <p>Rather talk to someone? <button type="button" class="foot-link strong" data-act="handoff" data-ctx="${ctxId}">Ask a person on the ${esc(G.team)} team</button></p>`,
     team: G.team, feedback: G.team, ctx: { q, genie: gid, turn }
   };
 }
@@ -1549,7 +1550,8 @@ function declineContent(g, q, turn) {
     return {
       team: 'Sparky', srcTeam: 'Stock Administration', sources: v.sources,
       html: `${v.lead}${v.facts}<h4>Go deeper</h4><div class="chips">${v.chips}</div>
-        <h4>Who can help you decide</h4><p>A personal financial advisor or tax professional can look at your whole picture. Many people bring the plan guide to that conversation.</p>`
+        <h4>Who can help</h4><p>Stock Administration can answer plan questions about your account, like enrollment, contributions, or a purchase. For the decision itself, a personal financial advisor or tax professional can look at your whole picture.</p>
+        <div class="chips"><button type="button" class="btn small secondary" data-act="handoff" data-ctx="${CTX.push({ q, genie: 'stock', turn }) - 1}">Ask Stock Administration</button></div>`
     };
   }
   const ctxId = CTX.push({ q, genie: 'hr', hrbp: true, turn }) - 1;
@@ -2067,9 +2069,9 @@ function updateReqs() {
 
 /* ----- Observability and Evals (admin view) ----- */
 /* Mocked 7-day sample: [genie, questions, thumbs up, thumbs down, rerouted away, no sourced answer, asked a person] */
-const WEEK = [['it', 412, 148, 15, 10, 25, 12], ['hr', 268, 104, 8, 5, 13, 5], ['stock', 96, 36, 4, 3, 7, 4], ['costcap', 74, 25, 4, 3, 9, 4], ['comp', 121, 42, 8, 4, 11, 10],
-  ['audit', 38, 16, 2, 2, 4, 2], ['collections', 67, 22, 3, 4, 7, 5], ['orders', 109, 30, 8, 13, 15, 10], ['sales', 99, 35, 3, 2, 8, 2]];
-const WEEK_OTHER = { declined: 58, unsure: 97, median: 2.1, p95: 4.8 };
+const WEEK = [['it', 412, 148, 15, 10, 25, 95], ['hr', 268, 104, 8, 5, 13, 60], ['stock', 96, 36, 4, 3, 7, 30], ['costcap', 74, 25, 4, 3, 9, 20], ['comp', 121, 42, 8, 4, 11, 40],
+  ['audit', 38, 16, 2, 2, 4, 10], ['collections', 67, 22, 3, 4, 7, 20], ['orders', 109, 30, 8, 13, 15, 40], ['sales', 99, 35, 3, 2, 8, 15]];
+const WEEK_OTHER = { declined: 120, unsure: 97, median: 2.1, p95: 4.8 };
 const pct = (a, b, d = 0) => (b ? (100 * a / b).toFixed(d) : '0') + '%';
 const stat = (cls, icon, label) => `<span class="st ${cls}">${ico(icon)}${label}</span>`;
 const CHECK_LABEL = { ok: 'OK to answer', financial: 'Money decision', salary: 'Pay question' };
@@ -2174,7 +2176,7 @@ function renderAdmin() {
       <div class="kpis">
         ${kpi('Messages', fmt(total), 'across all employees')}
         ${kpi('Routed to a Genie', pct(routed, total), `${fmt(routed)} messages`)}
-        ${kpi('Handed to a Person', pct(WEEK_OTHER.declined, total), `${WEEK_OTHER.declined} money-advice or personal pay questions`)}
+        ${kpi('Handed to a Person', pct(WEEK_OTHER.declined + T[6], total), `${fmt(WEEK_OTHER.declined + T[6])} sent to a team: ${WEEK_OTHER.declined} money or pay questions, ${fmt(T[6])} asked from a genie`)}
         ${kpi('Needed Clarification', pct(WEEK_OTHER.unsure, total), 'no clear match, so Sparky asked "Did you mean" or offered genies')}
         ${kpi('Rated Helpful', pct(T[2], rated), `of ${fmt(rated)} rated answers`)}
         ${kpi('Median Response', WEEK_OTHER.median.toFixed(1) + ' s', `95th percentile ${WEEK_OTHER.p95.toFixed(1)} s`)}
@@ -2219,8 +2221,8 @@ function openDemo(opener) {
       <p class="demo-tip">On any answer, select <strong>Not the right genie?</strong> to reroute it or ask a person.</p></div>
     <div class="demo-group"><h3>Tool onboarding</h3>
       ${item('I need access to Claude', 'Two approvals. Type a reason in the field, try Send a reminder, then approve as the manager and as the license owner.')}
-      ${item('I need access to Datadog', 'One approval. Select Deny on the manager card to show the denial path.')}
-      <p class="demo-tip">At the end, answer <strong>No, still blocked</strong> to show the ticket reopening, then open <strong>My Requests</strong>.</p></div>
+      ${item('I need access to Datadog', 'One approval. Approve it as the manager, and when Sparky asks if you have access, answer No, still blocked to see the ticket reopen. Or select Deny instead to see the denial path.')}
+      <p class="demo-tip">Open <strong>My Requests</strong> at any point to see every ticket and its status.</p></div>
     <div class="demo-group"><h3>Behind the scenes</h3>
       <p class="demo-tip">Open the <strong>Observability</strong> tab after asking a few things. Each message has a trace, and three eval suites run for real against this prototype.</p></div>`, opener);
 }
