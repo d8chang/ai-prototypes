@@ -340,6 +340,7 @@ button.src:hover{border-color:var(--green-500);color:var(--green-800)}
 .reroute p{margin:0;font-size:13.5px;color:var(--ink-2)}
 
 .tk-wait{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);background:var(--bg);border-radius:var(--r-sm);padding:6px 6px 6px 12px}
+.reroute-step{border-left:3px solid var(--green-700);padding:6px 10px;background:rgba(0,0,0,.03);border-radius:6px}
 .tk-reminded{color:var(--green-700);font-weight:600;display:inline-flex;gap:5px;align-items:center;padding:5px 8px}
 .approval-reminder{align-self:flex-start;background:var(--green-800);color:var(--lime);font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:var(--r-pill);display:inline-flex;gap:6px;align-items:center}
 
@@ -2103,6 +2104,7 @@ function traceRow(t) {
     <div class="tr-body">
       <p><b>Check:</b> ${CHECK_LABEL[t.check]}${t.check !== 'ok' ? '. No genie or document was called.' : ''}</p>
       <div class="spans" role="img" aria-label="Time spent in each step">${spans}</div>
+      ${t.rerouted ? `<p class="reroute-step"><b>Next step, by the employee:</b> selected <b>Not the right genie?</b> and rerouted the question from ${esc(GENIES[t.genie].name)} to <b>${esc(GENIES[t.rerouted].name)}</b>. Sparky logs this as a routing correction.</p>` : ''}
       ${t.sources.length ? `<p><b>Sources cited:</b> ${t.sources.map(esc).join(', ')}</p>` : ''}
       <p><b>Signals from the employee:</b> ${sig.length ? sig.join(' · ') : 'None yet'}</p>
     </div></details>`;
