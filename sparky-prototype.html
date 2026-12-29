@@ -2130,7 +2130,7 @@ function renderAdmin() {
   const live = state.turns, shown = live.length ? live.slice(0, 12) : exampleTurns();
   const n = k => live.filter(k).length;
   const session = live.length
-    ? `<div class="session-line"><span><b>${live.length}</b> messages</span><span><b>${n(t => t.kind === 'answer')}</b> answered with sources</span><span><b>${n(t => t.kind === 'decline')}</b> left to a person</span><span><b>${n(t => t.kind === 'unsure')}</b> not sure</span><span><b>${n(t => t.kind === 'nosource')}</b> no sourced answer</span><span><b>${n(t => t.rerouted)}</b> rerouted</span><span><b>${n(t => t.vote === 'up')}</b> up, <b>${n(t => t.vote === 'down')}</b> down</span></div>`
+    ? `<div class="session-line"><span><b>${live.length}</b> messages</span><span><b>${n(t => t.kind === 'answer')}</b> answered with sources</span><span><b>${n(t => t.kind === 'decline')}</b> handed to a person</span><span><b>${n(t => t.kind === 'unsure')}</b> needed clarification</span><span><b>${n(t => t.kind === 'nosource')}</b> no sourced answer</span><span><b>${n(t => t.rerouted)}</b> rerouted</span><span><b>${n(t => t.vote === 'up')}</b> up, <b>${n(t => t.vote === 'down')}</b> down</span></div>`
     : `<p class="sec-note">Nothing asked yet in this session, so three examples are shown. Ask something in Chat and its trace replaces them.</p>`;
 
   const cs = runCheckSuite(), rs = runRouteSuite(), ks = runConsistSuite();
@@ -2174,8 +2174,8 @@ function renderAdmin() {
       <div class="kpis">
         ${kpi('Messages', fmt(total), 'across all employees')}
         ${kpi('Routed to a Genie', pct(routed, total), `${fmt(routed)} messages`)}
-        ${kpi('Left to a Person', pct(WEEK_OTHER.declined, total), `${WEEK_OTHER.declined} declined by the two rules`)}
-        ${kpi('Not sure', pct(WEEK_OTHER.unsure, total), 'no match or "Did you mean"')}
+        ${kpi('Handed to a Person', pct(WEEK_OTHER.declined, total), `${WEEK_OTHER.declined} money or pay questions sent to HR or Stock Admin`)}
+        ${kpi('Needed Clarification', pct(WEEK_OTHER.unsure, total), 'no clear match, so Sparky asked "Did you mean" or offered genies')}
         ${kpi('Rated Helpful', pct(T[2], rated), `of ${fmt(rated)} rated answers`)}
         ${kpi('Median Response', WEEK_OTHER.median.toFixed(1) + ' s', `95th percentile ${WEEK_OTHER.p95.toFixed(1)} s`)}
       </div>
