@@ -2174,7 +2174,7 @@ function renderAdmin() {
       <div class="kpis">
         ${kpi('Messages', fmt(total), 'across all employees')}
         ${kpi('Routed to a Genie', pct(routed, total), `${fmt(routed)} messages`)}
-        ${kpi('Handed to a Person', pct(WEEK_OTHER.declined, total), `${WEEK_OTHER.declined} money or pay questions sent to HR or Stock Admin`)}
+        ${kpi('Handed to a Person', pct(WEEK_OTHER.declined, total), `${WEEK_OTHER.declined} money-advice or personal pay questions`)}
         ${kpi('Needed Clarification', pct(WEEK_OTHER.unsure, total), 'no clear match, so Sparky asked "Did you mean" or offered genies')}
         ${kpi('Rated Helpful', pct(T[2], rated), `of ${fmt(rated)} rated answers`)}
         ${kpi('Median Response', WEEK_OTHER.median.toFixed(1) + ' s', `95th percentile ${WEEK_OTHER.p95.toFixed(1)} s`)}
