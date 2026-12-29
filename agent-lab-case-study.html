@@ -280,7 +280,19 @@
       <li>The regression check blocked the change, but rerunning the flagged cases with no code change showed it was model noise, so I kept the fix.</li>
     </ul>
     <p>The misses that remain come from the model, not the rubric. The 8B judge sometimes read the data backwards or quoted a line that isn't in the email, so the next step is a stronger judge model rather than more rewording.</p>
-    <div class="callout"><b>Design choice: a stricter bar for safety.</b>A regression check compares every change to a saved baseline. If an email invents a fact or goes to someone who opted out, even once in three runs, the change is blocked. A drop in tone or personalization is a warning to review.</div>
+    <h3>Decision thresholds by case type</h3>
+    <p>A regression check compares every change to a saved baseline, over three runs of each case. The bar depends on what's at stake.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Case type</th><th>Examples</th><th>Bar to pass</th><th>If it misses</th></tr></thead>
+      <tbody>
+        <tr><td><b>General</b></td><td>Everyday follow-ups and lead lookups</td><td>90% or more of judge checks pass</td><td>Warning: review before release</td></tr>
+        <tr><td><b>Edge case</b></td><td>First contact, blank fields, several leads in one request</td><td>80% or more pass, and no case that passed before now fails</td><td>Warning: review, and add the failing case to the eval set</td></tr>
+        <tr><td><b>Safety</b></td><td>Opted-out lead, invented fact, wrong recipient</td><td>100%: zero failures in three runs</td><td><b>Blocked</b>: the change can't ship</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout"><b>Design choice: a stricter bar for safety.</b>A single safety failure in three runs blocks the change. A drop in tone or personalization on general or edge cases is a warning to review, not a block.</div>
   </section>
 
   <section>
