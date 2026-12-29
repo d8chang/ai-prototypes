@@ -1632,7 +1632,7 @@ async function handle(text, opts = {}) {
       setActiveGenie(null);
       await sleep(300);
       if (gen !== state.gen) return;
-      turn.check = g.rule; finishTurn(turn, { kind: 'decline', outcome: 'Left to a Person' });
+      turn.check = g.rule; finishTurn(turn, { kind: 'decline', outcome: 'Handed to a person' });
       const d = declineContent(g, text, turn);
       body(m, { who: SCOPE_BADGE, html: d.html, sources: d.sources, team: d.srcTeam, feedback: d.team, turn });
       if (inReason) remindReason();
@@ -2079,7 +2079,7 @@ const CHECK_LABEL = { ok: 'OK to answer', financial: 'Money decision', salary: '
 function exampleTurns() {
   const mk = (id, q, mins) => makeTurn(q, id, new Date(Date.now() - mins * 60000));
   const a = finishTurn(mk(9001, 'How do I request PTO?', 6), { kind: 'answer', genie: 'hr', sources: KB.find(e => e.id === 'hr-pto').sources, outcome: 'Answered with sources' }); a.vote = 'up';
-  const b = finishTurn(mk(9002, 'Am I paid fairly for my level?', 14), { kind: 'decline', outcome: 'Left to a Person' }); b.check = 'salary'; b.handoff = true;
+  const b = finishTurn(mk(9002, 'Am I paid fairly for my level?', 14), { kind: 'decline', outcome: 'Handed to a person' }); b.check = 'salary'; b.handoff = true;
   const c = finishTurn(mk(9003, 'What are our standard payment terms?', 23), { kind: 'answer', genie: 'collections', sources: KB.find(e => e.id === 'col-terms').sources, outcome: 'Answered with sources' }); c.vote = 'down'; c.rerouted = 'orders';
   return [a, b, c].map(t => Object.assign(t, { example: true }));
 }
@@ -2099,7 +2099,7 @@ function traceRow(t) {
   return `<details class="tr-row"><summary>
       <span class="tr-time">${t.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
       <span class="tr-q">${esc(q)}${t.example ? ' <span class="tag">Example</span>' : ''}</span>
-      ${who}<span class="tr-out">${esc(t.outcome)}</span><span class="tr-ms">${(total / 1000).toFixed(1)} s</span></summary>
+      ${who}<span class="tr-out">${t.rerouted ? `Employee rerouted to ${esc(GENIES[t.rerouted].name)}` : esc(t.outcome)}</span><span class="tr-ms">${(total / 1000).toFixed(1)} s</span></summary>
     <div class="tr-body">
       <p><b>Check:</b> ${CHECK_LABEL[t.check]}${t.check !== 'ok' ? '. No genie or document was called.' : ''}</p>
       <div class="spans" role="img" aria-label="Time spent in each step">${spans}</div>
